@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅遊小幫手</title>
+<style>
+:root {
+  --primary: #185FA5;
+  --primary-light: #E6F1FB;
+  --primary-mid: #378ADD;
+  --success: #1D9E75;
+  --success-light: #E1F5EE;
+  --warning: #BA7517;
+  --warning-light: #FAEEDA;
+  --text-main: #2C2C2A;
+  --text-sub: #5F5E5A;
+  --text-hint: #888780;
+  --border: #D3D1C7;
+  --border-light: #F1EFE8;
+  --bg: #F1EFE8;
+  --surface: #ffffff;
+  --surface-2: #FAFAF8;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 16px rgba(24,95,165,0.08);
+  --shadow-lg: 0 8px 40px rgba(24,95,165,0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ── 頂部 Logo + 時鐘 + 語言 ── */
+.app-header { width: 100%; max-width: 720px; margin-bottom: 1.25rem; }
+.app-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: var(--shadow);
+}
+.app-logo { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; line-height: 1.2; }
+.app-logo-sub { color: var(--text-hint); font-weight: 400; font-size: 11px; margin-top: 1px; }
+.top-bar-right { display: flex; align-items: center; gap: 14px; }
+.clock-box { display: flex; flex-direction: column; align-items: flex-end; }
+.clock-label { font-size: 10px; color: var(--text-hint); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.clock-time { font-size: 17px; font-weight: 800; color: var(--primary); font-family: monospace; margin-top: 1px; }
+.lang-select {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  outline: none;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text-main);
+  transition: border-color .15s;
+}
+.lang-select:hover { border-color: var(--primary); }
+
+/* ── 主卡片 ── */
+.wizard-card {
+  width: 100%;
+  max-width: 720px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* ── Progress Header ── */
+.wizard-header {
+  background: linear-gradient(135deg, #0C447C 0%, #185FA5 60%, #378ADD 100%);
+  padding: 1.75rem 2rem 1.25rem;
+  color: #fff;
+}
+.progress-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 1.25rem;
+}
+.step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.3s ease;
+}
+.step-circle.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+.step-circle.active {
+  background: #fff;
+  border-color: #fff;
+  color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.25);
+}
+.step-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.step-node.active .step-label,
+.step-node.done .step-label { color: rgba(255,255,255,0.9); }
+.step-connector {
+  height: 2px;
+  flex: 1;
+  max-width: 60px;
+  background: rgba(255,255,255,0.2);
+  margin-bottom: 22px;
+  transition: background 0.4s;
+  position: relative;
+}
+.step-connector.done { background: var(--success); }
+
+/* Progress bar strip */
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  height: 5px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: rgba(255,255,255,0.9);
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  margin-top: 8px;
+}
+.progress-label b { color: #fff; font-weight: 600; }
+
+/* ── Step 面板 ── */
+.wizard-body { padding: 2rem; min-height: 460px; }
+
+.step-panel { display: none; animation: fadeUp 0.35s ease; }
+.step-panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+.step-subtitle {
+  font-size: 14px;
+  color: var(--text-sub);
+  margin-bottom: 1.75rem;
+}
+.step-subtitle b { color: var(--primary); font-weight: 600; }
+
+/* ── Section Label ── */
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+  margin-top: 1.5rem;
+  border-left: 3px solid var(--primary);
+  padding-left: 8px;
+}
+.section-label:first-child { margin-top: 0; }
+
+/* ── 國家按鈕 ── */
+.country-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 480px) { .country-row { grid-template-columns: repeat(2, 1fr); } }
+.country-btn {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  cursor: pointer;
+  text-align: center;
+  background: var(--surface);
+  transition: all .18s;
+}
+.country-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+.country-btn.active { border: 2px solid var(--primary); background: var(--primary-light); }
+.country-btn .flag { font-size: 34px; }
+.country-btn .name { font-size: 13px; font-weight: 600; color: var(--text-main); margin-top: 6px; }
+
+/* ── 城市 Cascading ── */
+.city-placeholder {
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-hint);
+  font-size: 14px;
+  transition: all .3s;
+}
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.city-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all .18s;
+  overflow: hidden;
+  aspect-ratio: 1 / 1.1;
+  display: flex;
+  flex-direction: column;
+}
+.city-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow); }
+.city-card.active { border: 2px solid var(--primary); background: var(--primary-light); }
+.city-icon-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-light);
+}
+.city-card.active .city-icon-area { background: #ddedfb; }
+.city-info { padding: 8px 10px; }
+.city-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.city-kw { font-size: 10px; color: var(--text-hint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 日期選擇器 ── */
+.calendar-box {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-light);
+}
+.cal-month { font-size: 15px; font-weight: 700; color: var(--text-main); }
+.cal-nav {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-sub);
+  transition: all .15s;
+}
+.cal-nav:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 8px 12px 12px; gap: 2px; }
+.weekday { font-size: 11px; font-weight: 700; color: var(--text-hint); text-align: center; padding: 6px 0; }
+.day {
+  font-size: 13px;
+  text-align: center;
+  padding: 8px 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-main);
+  transition: all .12s;
+  user-select: none;
+}
+.day:not(.empty):hover { background: var(--primary-light); color: var(--primary); }
+.day.past { color: var(--border); cursor: not-allowed; }
+.day.past:hover { background: none; color: var(--border); }
+.day.selected-start { background: var(--primary) !important; color: #fff !important; font-weight: 700; }
+.day.selected-end { background: var(--primary) !important; color: #fff !important; font-weight: 700; }
+.day.in-range { background: var(--primary-light); color: var(--primary); }
+.day.empty { cursor: default; }
+
+.date-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border-light);
+  border-top: 1px solid var(--border-light);
+}
+.date-sum-item {
+  background: var(--surface);
+  padding: 12px;
+  text-align: center;
+}
+.date-sum-val { font-size: 17px; font-weight: 800; color: var(--primary); }
+.date-sum-label { font-size: 11px; color: var(--text-hint); margin-top: 2px; }
+
+/* ── Slider ── */
+.slider-group { margin-bottom: 1.5rem; }
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.slider-label { font-size: 13px; font-weight: 600; color: var(--text-main); flex: 1; }
+.slider-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary);
+  min-width: 100px;
+  text-align: right;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 6px rgba(24,95,165,0.4);
+  transition: transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.budget-breakdown {
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.breakdown-label { color: var(--text-sub); }
+.breakdown-bar-wrap {
+  width: 90px;
+  height: 5px;
+  background: var(--border-light);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0 12px;
+}
+.breakdown-bar { height: 100%; border-radius: 3px; transition: width .4s; }
+.breakdown-amount { color: var(--text-main); font-weight: 600; min-width: 80px; text-align: right; }
+
+.budget-warn {
+  background: var(--warning-light);
+  border-left: 4px solid var(--warning);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--warning);
+  margin-top: 12px;
+  display: none;
+}
+
+/* ── 活動卡片 ── */
+.activity-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 1.25rem 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--primary);
+  display: inline-block;
+}
+.activity-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.activity-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--surface-2);
+  transition: all .15s;
+}
+.activity-card:hover { border-color: var(--primary); background: var(--surface); }
+.activity-card.active { border: 1.5px solid var(--primary); background: var(--primary-light); }
+.act-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+.act-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+.act-desc { font-size: 11px; color: var(--text-sub); margin-top: 3px; line-height: 1.35; }
+.act-check {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  transition: all .15s;
+}
+.activity-card.active .act-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* ── 摘要 Step 5 ── */
+.summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.sum-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: var(--surface);
+}
+.sum-card-label { font-size: 11px; font-weight: 700; color: var(--text-hint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.sum-card-val { font-size: 17px; font-weight: 800; color: var(--text-main); }
+.sum-card-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+.sum-card.highlight { background: var(--primary-light); border-color: var(--primary); }
+.sum-card.highlight .sum-card-val { color: var(--primary); }
+
+.summary-activities {
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 1.5rem;
+}
+.sum-act-label { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 10px; }
+.act-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.act-tag {
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #b5d4f4;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+}
+.act-tag-empty { font-size: 13px; color: var(--text-hint); }
+
+.ready-banner {
+  background: var(--success-light);
+  border: 1.5px solid #9FE1CB;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+.ready-icon { font-size: 28px; }
+.ready-text { font-size: 13px; color: #085041; font-weight: 500; line-height: 1.5; }
+
+/* ── 底部按鈕列 ── */
+.wizard-footer {
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-light);
+  background: var(--surface-2);
+}
+.btn {
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all .18s;
+}
+.btn-back {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text-sub);
+}
+.btn-back:hover { border-color: var(--primary); color: var(--primary); }
+.btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-next {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(24,95,165,0.3);
+}
+.btn-next:hover:not(:disabled) { background: #0C447C; box-shadow: 0 6px 18px rgba(24,95,165,0.4); transform: translateY(-1px); }
+.btn-next:disabled { background: var(--border); box-shadow: none; cursor: not-allowed; color: var(--text-hint); transform: none; }
+.btn-next.generate {
+  background: linear-gradient(135deg, #0F6E56, #1D9E75);
+  box-shadow: 0 4px 14px rgba(15,110,86,0.35);
+}
+.btn-next.generate:hover { background: linear-gradient(135deg, #085041, #0F6E56); }
+
+/* ── Validation Tooltip ── */
+.val-msg {
+  font-size: 12px;
+  color: #E24B4A;
+  margin-top: 8px;
+  display: none;
+  font-weight: 500;
+}
+.val-msg.show { display: block; }
+
+/* ── 結果面板 ── */
+.result-panel { display: none; padding: 2rem; }
+.result-panel.show { display: block; animation: fadeUp .4s ease; }
+
+.tab-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; }
+.tab-btn {
+  padding: 8px 18px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all .15s;
+}
+.tab-btn.active { background: var(--primary); color: #fff; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeUp .3s ease; }
+
+.day-timeline {
+  padding-left: 24px;
+  border-left: 3px solid var(--primary-light);
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+.day-badge {
+  position: absolute;
+  left: -16px;
+  top: 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(24,95,165,0.3);
+}
+.day-heading { font-size: 15px; font-weight: 700; color: var(--primary); padding-left: 6px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+.slot-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.slot-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border-light); margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+.slot-meta-left { display: flex; align-items: center; gap: 8px; }
+.slot-period { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+.slot-tag { font-size: 11px; background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 5px; font-weight: 700; }
+.slot-tag.custom { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+.slot-cost { font-size: 12px; font-weight: 700; color: var(--success); background: var(--success-light); padding: 3px 8px; border-radius: 6px; }
+.slot-cost.free { color: var(--text-sub); background: var(--border-light); }
+.slot-body { display: flex; gap: 10px; align-items: flex-start; }
+.slot-emoji { font-size: 26px; background: var(--surface-2); padding: 6px; border-radius: var(--radius-sm); min-width: 44px; text-align: center; }
+.slot-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.slot-detail { font-size: 12px; color: var(--text-sub); margin-top: 3px; line-height: 1.4; }
+.slot-transport { font-size: 11px; background: var(--surface-2); border-left: 3px solid var(--border); border-radius: 0 6px 6px 0; padding: 7px 10px; margin-top: 10px; color: var(--text-sub); }
+
+.budget-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.bcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.bcard-header { display: flex; justify-content: space-between; }
+.bcard-title { font-size: 13px; color: var(--text-sub); font-weight: 600; }
+.bcard-pct { font-size: 13px; font-weight: 800; }
+.bcard-amount { font-size: 20px; font-weight: 800; color: var(--text-main); margin: 8px 0; }
+.bcard-bar-wrap { height: 7px; background: var(--border-light); border-radius: 4px; overflow: hidden; }
+.bcard-bar { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+
+/* ── 結果頁三按鈕列 ── */
+.result-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2rem;
+  align-items: stretch;
+}
+.result-back-btn {
+  padding: 13px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.result-back-btn:hover { border-color: var(--primary); color: var(--primary); }
+.pptx-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  background: linear-gradient(135deg, #7C3AED, #A855F7);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .18s;
+  box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+}
+.pptx-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6D28D9, #9333EA);
+  box-shadow: 0 6px 18px rgba(124,58,237,0.4);
+  transform: translateY(-1px);
+}
+.pptx-btn:disabled { background: var(--border); box-shadow: none; cursor: not-allowed; transform: none; }
+.restart-btn {
+  padding: 13px 18px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.restart-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── PPTX 生成載入動畫 ── */
+.pptx-loading {
+  margin-top: 1rem;
+  padding: 16px;
+  background: linear-gradient(135deg, #EDE9FE, #F5F3FF);
+  border: 1.5px solid #C4B5FD;
+  border-radius: var(--radius);
+}
+.pptx-loading-inner { display: flex; align-items: center; gap: 14px; }
+.pptx-spinner {
+  width: 28px; height: 28px;
+  border: 3px solid #DDD6FE;
+  border-top-color: #7C3AED;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.pptx-loading-text { font-size: 14px; font-weight: 600; color: #5B21B6; }
+
+/* ── Airport chips ── */
+.airport-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.airport-chip {
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px;
+  cursor: pointer;
+  background: var(--surface);
+  transition: all .15s;
+  font-size: 13px;
+}
+.airport-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+.airport-chip.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 700; }
+.chip-iata { font-weight: 800; color: var(--primary); }
+.chip-name { color: var(--text-sub); margin-left: 4px; }
+
+@media (max-width: 600px) {
+  .wizard-body { padding: 1.25rem; }
+  .wizard-footer { padding: 1rem 1.25rem; }
+  .wizard-header { padding: 1.25rem 1rem 1rem; }
+  .activity-grid { grid-template-columns: 1fr; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .budget-card-grid { grid-template-columns: 1fr; }
+  .step-connector { max-width: 30px; }
+  .step-label { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-top-bar">
+    <div>
+      <div class="app-logo">旅遊小幫手</div>
+      <div class="app-logo-sub" id="lbl-app-sub"></div>
+    </div>
+    <div class="top-bar-right">
+      <div class="clock-box">
+        <span class="clock-label" id="lbl-clock">目前時間 (UTC+8)</span>
+        <span class="clock-time" id="live-clock">--:--:--</span>
+      </div>
+      <select class="lang-select" id="lang-menu" onchange="changeLanguage(this.value)">
+        <option value="zh">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="wizard-card">
+
+  <!-- Progress Header -->
+  <div class="wizard-header">
+    <div class="progress-steps" id="progress-steps"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:20%"></div>
+    </div>
+    <div class="progress-label">
+      <span>步驟 <b id="prog-cur">1</b> / 5</span>
+      <span id="prog-desc">目的地選擇</span>
+    </div>
+  </div>
+
+  <!-- Step 面板容器 -->
+  <div class="wizard-body" id="wizard-body">
+
+    <!-- STEP 1: 目的地 -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-title" id="s1-title">🌏 選擇目的地</div>
+      <div class="step-subtitle" id="s1-sub">先挑好國家，城市選單會自動連動出現。</div>
+
+      <div class="section-label" id="s1-lbl-country">目的地國家</div>
+      <div class="country-row">
+        <div class="country-btn" id="cn-japan" onclick="selectCountry('japan')">
+          <div class="flag">🇯🇵</div><div class="name">日本</div>
+        </div>
+        <div class="country-btn" id="cn-korea" onclick="selectCountry('korea')">
+          <div class="flag">🇰🇷</div><div class="name">韓國</div>
+        </div>
+        <div class="country-btn" id="cn-taiwan" onclick="selectCountry('taiwan')">
+          <div class="flag">🇹🇼</div><div class="name">台灣</div>
+        </div>
+        <div class="country-btn" id="cn-china" onclick="selectCountry('china')">
+          <div class="flag">🇨🇳</div><div class="name">中國大陸</div>
+        </div>
+        <div class="country-btn" id="cn-vietnam" onclick="selectCountry('vietnam')">
+          <div class="flag">🇻🇳</div><div class="name">越南</div>
+        </div>
+        <div class="country-btn" id="cn-thailand" onclick="selectCountry('thailand')">
+          <div class="flag">🇹🇭</div><div class="name">泰國</div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:1.5rem" id="s1-lbl-city">目的地城市</div>
+      <div id="city-area">
+        <div class="city-placeholder">👆 請先選擇上方的目的地國家，城市選項將自動連動出現</div>
+      </div>
+
+      <div class="section-label" style="margin-top:1.5rem" id="s1-lbl-airport">您的出發機場</div>
+      <div class="airport-row" id="airport-row"></div>
+
+      <div class="val-msg" id="val-1">請選擇目的地國家和城市後才能繼續</div>
+    </div>
+
+    <!-- STEP 2: 日期 -->
+    <div class="step-panel" id="step-2">
+      <div class="step-title" id="s2-title">📅 選擇旅行日期</div>
+      <div class="step-subtitle" id="s2-sub">點選出發日，再點選回程日，系統自動計算行程天數。</div>
+      <div class="calendar-box">
+        <div class="calendar-header">
+          <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+          <span class="cal-month" id="cal-title"></span>
+          <button class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div class="date-summary">
+          <div class="date-sum-item">
+            <div class="date-sum-val" id="date-start-val">--</div>
+            <div class="date-sum-label" id="date-start-label">出發日</div>
+          </div>
+          <div class="date-sum-item">
+            <div class="date-sum-val" id="date-end-val">--</div>
+            <div class="date-sum-label" id="date-end-label">回程日</div>
+          </div>
+          <div class="date-sum-item">
+            <div class="date-sum-val" id="date-days-val">0 天</div>
+            <div class="date-sum-label" id="date-days-label">旅行天數</div>
+          </div>
+        </div>
+      </div>
+      <div class="val-msg" id="val-2">請完整選擇出發日與回程日</div>
+    </div>
+
+    <!-- STEP 3: 預算與人數 -->
+    <div class="step-panel" id="step-3">
+      <div class="step-title" id="s3-title">💰 旅行設定</div>
+      <div class="step-subtitle" id="s3-sub">透過滑桿快速調整，即時看到預算分配。</div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <span class="slider-label" id="s3-lbl-people">👥 旅行人數</span>
+          <span class="slider-value" id="people-val">2 人</span>
+        </div>
+        <input type="range" id="s-people" min="1" max="10" value="2" step="1" oninput="updateSliders()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-row">
+          <span class="slider-label" id="s3-lbl-budget">💵 總預算 (台幣 TWD)</span>
+          <span class="slider-value" id="budget-val">NT$ 60,000</span>
+        </div>
+        <input type="range" id="s-budget" min="20000" max="300000" value="60000" step="5000" oninput="updateSliders()">
+      </div>
+
+      <div class="budget-breakdown" id="budget-breakdown">
+        <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:10px;" id="s3-breakdown-title">預算黃金比例預覽</div>
+        <div class="breakdown-row">
+          <span class="breakdown-label" id="s3-b-flight">✈️ 機票交通</span>
+          <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="background:#185FA5;width:35%"></div></div>
+          <span class="breakdown-amount" id="br-flight">--</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-label" id="s3-b-hotel">🏨 住宿方案</span>
+          <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="background:#1D9E75;width:30%"></div></div>
+          <span class="breakdown-amount" id="br-hotel">--</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-label" id="s3-b-food">🍱 餐飲美食</span>
+          <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="background:#EF9F27;width:20%"></div></div>
+          <span class="breakdown-amount" id="br-food">--</span>
+        </div>
+        <div class="breakdown-row">
+          <span class="breakdown-label" id="s3-b-play">🎟️ 景點體驗</span>
+          <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="background:#D4537E;width:15%"></div></div>
+          <span class="breakdown-amount" id="br-play">--</span>
+        </div>
+      </div>
+      <div class="budget-warn" id="budget-warn">⚠️ 依據您選擇的天數與人數，此預算較為緊湊，建議適度調高以享受更舒適的旅程。</div>
+    </div>
+
+    <!-- STEP 4: 體驗選擇 -->
+    <div class="step-panel" id="step-4">
+      <div class="step-title" id="s4-title">🗺️ 選擇行程體驗</div>
+      <div class="step-subtitle" id="s4-sub">勾選感興趣的項目，可多選，已選 <b id="act-count">0</b> 項。</div>
+      <div id="activities-container-step4"></div>
+      <div class="val-msg" id="val-4">請至少選擇 1 項體驗</div>
+    </div>
+
+    <!-- STEP 5: 確認摘要 -->
+    <div class="step-panel" id="step-5">
+      <div class="step-title" id="s5-title">✅ 確認行程摘要</div>
+      <div class="step-subtitle" id="s5-sub">確認以下資訊無誤，即可開始 AI 規劃行程。</div>
+
+      <div class="ready-banner">
+        <div class="ready-icon">🚀</div>
+        <div class="ready-text" id="s5-ready-text">準備好了！點下方「開始規劃」，AI 將為您量身生成完整的詳細行程。</div>
+      </div>
+
+      <div class="summary-grid" id="summary-grid"></div>
+
+      <div class="summary-activities" id="summary-activities">
+        <div class="sum-act-label" id="sum-act-label-text">已選行程體驗</div>
+        <div class="act-tag-list" id="act-tag-list"></div>
+      </div>
+    </div>
+
+  </div><!-- end wizard-body -->
+
+  <!-- 結果面板 (生成後) -->
+  <div class="result-panel" id="result-panel">
+    <div class="tab-bar">
+      <button class="tab-btn active" id="result-tab-timeline" onclick="switchTab('timeline')">📅 每日行程時間線</button>
+      <button class="tab-btn" id="result-tab-budget" onclick="switchTab('budget')">💰 預算拆解</button>
+    </div>
+    <div class="tab-content active" id="tab-timeline"></div>
+    <div class="tab-content" id="tab-budget"></div>
+
+    <!-- 結果頁底部三按鈕 -->
+    <div class="result-actions">
+      <button class="result-back-btn" id="result-back-btn" onclick="backToSummary()">← 上一步</button>
+      <button class="pptx-btn" id="pptx-btn" onclick="generatePptx()">
+        <span id="pptx-btn-icon">📄</span>
+        <span id="pptx-btn-text">生成旅遊規劃書</span>
+      </button>
+      <button class="restart-btn" id="restart-btn" onclick="restartWizard()">↩ 重新規劃</button>
+    </div>
+
+    <!-- PPTX 生成進度提示 -->
+    <div class="pptx-loading" id="pptx-loading" style="display:none">
+      <div class="pptx-loading-inner">
+        <div class="pptx-spinner"></div>
+        <div class="pptx-loading-text" id="pptx-loading-text">正在為您精心製作旅遊規劃書…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Buttons -->
+  <div class="wizard-footer" id="wizard-footer">
+    <button class="btn btn-back" id="btn-back" onclick="prevStep()">← 上一步</button>
+    <button class="btn btn-next" id="btn-next" onclick="nextStep()">下一步 →</button>
+  </div>
+
+</div><!-- end wizard-card -->
+
+<script>
+// =====================================================
+// 資料定義
+// =====================================================
+const STEP_META = [
+  { label: "目的地" }, { label: "日期" }, { label: "設定" }, { label: "體驗" }, { label: "確認" }
+];
+
+const AIRPORTS = {
+  zh: [
+    { code: "TPE", name: "桃園機場" }, { code: "TSA", name: "台北松山" },
+    { code: "KHH", name: "高雄小港" }, { code: "RMQ", name: "台中清泉崗" }
+  ],
+  japan: [
+    { code: "HND", name: "東京羽田" }, { code: "NRT", name: "東京成田" }, { code: "KIX", name: "大阪關西" }
+  ],
+  korea: [
+    { code: "ICN", name: "首爾仁川" }, { code: "GMP", name: "首爾金浦" }, { code: "PUS", name: "釜山金海" }, { code: "TAE", name: "大邱國際" }
+  ],
+  china: [
+    { code: "PEK", name: "北京首都" }, { code: "PKX", name: "北京大興" }, { code: "PVG", name: "上海浦東" }, { code: "CTU", name: "成都天府" }
+  ],
+  vietnam: [
+    { code: "HAN", name: "河內內排" }, { code: "DAD", name: "峴港" }, { code: "SGN", name: "胡志明新山一" }, { code: "UIH", name: "歸仁(會安轉乘)" }
+  ],
+  thailand: [
+    { code: "BKK", name: "曼谷廊曼" }, { code: "DMK", name: "曼谷素萬那普" }, { code: "CNX", name: "清邁" }, { code: "HKT", name: "普吉島" }
+  ]
+};
+
+const CITIES = {
+  japan: [
+    { id:"tokyo",    icon:"🗼", name:"東京",   kw:"晴空塔/淺草/澀谷" },
+    { id:"osaka",    icon:"🏯", name:"大阪",   kw:"環球影城/道頓堀" },
+    { id:"fukuoka",  icon:"🍜", name:"福岡",   kw:"博多拉麵/屋台" },
+    { id:"hokkaido", icon:"❄️", name:"北海道", kw:"新千歲/滑雪雪景" }
+  ],
+  korea: [
+    { id:"seoul",  icon:"🏙️", name:"首爾",   kw:"明洞/景福宮/弘大" },
+    { id:"busan",  icon:"🌊", name:"釜山",   kw:"海雲台/廣安里" },
+    { id:"jeju",   icon:"🌿", name:"濟州島", kw:"漢拏山/黑豬肉" },
+    { id:"daegu",  icon:"👘", name:"大邱",   kw:"韓服/藥令市場/炸雞" }
+  ],
+  taiwan: [
+    { id:"taipei",    icon:"🏢", name:"台北", kw:"101/故宮/夜市" },
+    { id:"hualien",   icon:"🏔️", name:"花蓮", kw:"太魯閣/七星潭" },
+    { id:"tainan",    icon:"🏛️", name:"台南", kw:"神農街/牛肉湯" },
+    { id:"kaohsiung", icon:"🌉", name:"高雄", kw:"駁二/愛河/旗津" }
+  ],
+  china: [
+    { id:"beijing",   icon:"🏯", name:"北京",   kw:"故宮/長城/天壇" },
+    { id:"shanghai",  icon:"🌆", name:"上海",   kw:"外灘/豫園/迪士尼" },
+    { id:"chengdu",   icon:"🐼", name:"成都",   kw:"大熊貓/寬窄巷/火鍋" },
+    { id:"xian",      icon:"🗿", name:"西安",   kw:"兵馬俑/回民街/城牆" }
+  ],
+  vietnam: [
+    { id:"hanoi",     icon:"🏛️", name:"河內",     kw:"還劍湖/老城區/胡志明陵" },
+    { id:"danang",    icon:"🌊", name:"峴港",     kw:"美溪海灘/五行山/黃金橋" },
+    { id:"hochiminh", icon:"🏙️", name:"胡志明市", kw:"統一宮/濱城市場/西貢" },
+    { id:"hoian",     icon:"🏮", name:"會安",     kw:"古城/燈籠/裁縫訂製" }
+  ],
+  thailand: [
+    { id:"bangkok",  icon:"🛕", name:"曼谷",   kw:"大皇宮/考山路/夜市" },
+    { id:"chiangmai",icon:"🌸", name:"清邁",   kw:"古城/素帖山/夜市" },
+    { id:"phuket",   icon:"🏖️", name:"普吉島", kw:"芭東海灘/皮皮島/珍珠島" },
+    { id:"pattaya",  icon:"🎡", name:"芭達雅", kw:"珊瑚島/人妖秀/步行街" }
+  ]
+};
+
+// 城市行程資料（精簡版，完整版同原始文件）
+const CITY_ACTIVITIES = {
+  tokyo: {
+    cat_food: [
+      { id:"tk_f1", icon:"🍜", title:"AFURI 柚子鹽拉麵", desc:"清爽柚子香氣搭配炭烤叉燒，東京必吃新指標" },
+      { id:"tk_f2", icon:"🥩", title:"敘敘苑和牛高空燒肉", desc:"一邊欣賞東京夜景一邊品嚐入口即化的特選黑毛和牛" },
+      { id:"tk_f3", icon:"🍣", title:"豐洲市場 壽司大", desc:"清晨現地直發，主廚現握高CP值無菜單板前料理" },
+      { id:"tk_f4", icon:"🥞", title:"Harbs 招牌水果千層蛋糕", desc:"層層堆疊的新鮮時令水果與不甜膩鮮奶油的完美結合" }
+    ],
+    cat_spot: [
+      { id:"tk_s1", icon:"⛩️", title:"淺草寺雷門大燈籠", desc:"穿過雷門紅燈籠，走訪仲見世通傳統童玩與人形燒" },
+      { id:"tk_s2", icon:"🗼", title:"SHIBUYA SKY 展望台", desc:"站上全露天平台，360度極致俯瞰澀谷全向十字路口及富士山" },
+      { id:"tk_s3", icon:"🏰", title:"東京迪士尼樂園", desc:"夢幻與冒險的童話王國，不可錯過精彩的夜間花車遊行" }
+    ],
+    cat_tour: [
+      { id:"tk_t1", icon:"👘", title:"淺草高級蕾絲和服租借", desc:"換上精緻蕾絲和服，專業攝影師在復古街道隨行捕捉網美照" },
+      { id:"tk_t2", icon:"🏎️", title:"公路上卡丁車自駕體驗", desc:"穿上Cosplay服裝，在東京真實公路上合法飆速狂歡" },
+      { id:"tk_t3", icon:"🗻", title:"富士山網美景點一日遊", desc:"走訪新倉山淺間公園，捕捉最經典的富士山絕景" }
+    ]
+  },
+  osaka: {
+    cat_food: [
+      { id:"os_f1", icon:"🐙", title:"道頓堀 本家章魚燒", desc:"外層軟嫩燙口，內包超大塊彈牙章魚肉與美乃滋柴魚片" },
+      { id:"os_f2", icon:"🍢", title:"新世界元祖串炸", desc:"極薄金色酥脆外皮包裹各式肉類蔬菜，特製醬汁嚴禁二次沾取" },
+      { id:"os_f3", icon:"🥬", title:"千房 大阪燒經典本店", desc:"鐵板現煎厚實麵糊，淋上濃郁醬汁與華麗的美乃滋拉花秀" }
+    ],
+    cat_spot: [
+      { id:"os_s1", icon:"🎢", title:"日本環球影城 (USJ)", desc:"瘋狂朝聖超級任天堂馬利歐園區，以及哈利波特禁忌之旅" },
+      { id:"os_s2", icon:"🏯", title:"大阪城天守閣", desc:"歷史悠久的宏偉城堡，登上頂樓眺望全區與護城河美景" },
+      { id:"os_s3", icon:"🐠", title:"海遊館 巨型水族箱", desc:"環太平洋火山帶造景，近距離觀賞體型巨大的鯨鯊悠游" }
+    ],
+    cat_tour: [
+      { id:"os_t1", icon:"🛳️", title:"道頓堀 觀光水上爵士船", desc:"搭乘開放式觀光小艇，沿著心齋橋河道看霓虹燈夜景" },
+      { id:"os_t2", icon:"🦌", title:"京都＆奈良經典一日遊", desc:"一天之內走訪金閣寺、伏見稻荷千本鳥居，並到奈良餵小鹿" },
+      { id:"os_t3", icon:"♨️", title:"空庭溫泉 溫泉主題樂園", desc:"換上傳統浴衣，漫步在安土桃山時代風格的巨型日式庭園" }
+    ]
+  },
+  fukuoka: {
+    cat_food: [
+      { id:"fk_f1", icon:"🍜", title:"一蘭拉麵 博多總本店", desc:"整棟紅色大樓！朝聖K書格子單人座位品嚐頂級豚骨湯頭" },
+      { id:"fk_f2", icon:"🍲", title:"博多華味鳥 水炊地雞鍋", desc:"膠原蛋白滿滿的濃郁雞白湯，搭配鮮嫩在地地雞與雞肉丸" },
+      { id:"fk_f3", icon:"🥟", title:"鐵鍋一口餃子", desc:"高溫鐵板呈上外皮金黃焦脆的迷你餃子，多汁爆口" }
+    ],
+    cat_spot: [
+      { id:"fk_s1", icon:"🛍️", title:"博多運河城 噴泉水舞", desc:"定時展出震撼的3D光雕音樂噴泉秀" },
+      { id:"fk_s2", icon:"⛩️", title:"太宰府天滿宮", desc:"祈求學業順利的神聖神社，參道上必吃現烤梅枝餅" }
+    ],
+    cat_tour: [
+      { id:"fk_t1", icon:"🏮", title:"中洲屋台街 傳統路邊攤", desc:"體驗拉麵、關東煮與下班族微醺文化" },
+      { id:"fk_t2", icon:"⛰️", title:"由布院＆黑川溫泉一日遊", desc:"漫步童話般的金鱗湖小鎮，午後到祕境黑川溫泉" },
+      { id:"fk_t3", icon:"🛶", title:"柳川 搖櫓遊船體驗", desc:"聆聽船夫吟唱傳統民謠，乘著小舟穿梭在古老護城河道中" }
+    ]
+  },
+  hokkaido: {
+    cat_food: [
+      { id:"hk_f1", icon:"🦀", title:"三角市場 爆量海鮮丼", desc:"整碗鋪滿爆出邊緣的海膽與鮭魚卵，視覺與味覺的雙重震撼" },
+      { id:"hk_f2", icon:"🍛", title:"GARAKU 湯咖哩", desc:"秘製辛香料高湯搭配燉到軟嫩的雞腿與大塊溫野菜" },
+      { id:"hk_f3", icon:"🐏", title:"達摩 成吉思汗烤羊肉", desc:"特製凸緣鐵高帽烤盤，炭火直烤毫無腥味的鮮嫩厚切羊肉" }
+    ],
+    cat_spot: [
+      { id:"hk_s1", icon:"🌊", title:"小樽運河 煤氣燈步道", desc:"傍晚點亮昏黃煤氣燈與冬日雪景交織成浪漫畫面" },
+      { id:"hk_s2", icon:"🌿", title:"富良野 富田農場薰衣草", desc:"夏季限定的七彩彩色花田毯，美到令人屏息" }
+    ],
+    cat_tour: [
+      { id:"hk_t1", icon:"⛷️", title:"二世谷 粉雪天堂滑雪體驗", desc:"在鬆軟的頂級粉雪場，由專業教練指導享受飆雪快感" },
+      { id:"hk_t2", icon:"🐧", title:"旭山動物園＆美瑛青池一日遊", desc:"觀賞超萌企鵝散步，並朝聖宛如仙境的神祕青藍色青池" },
+      { id:"hk_t3", icon:"🍻", title:"札幌啤酒博物館 經典試飲行程", desc:"深入了解日本唯一啤酒博物館的百年歷史，並暢飲現開生啤" }
+    ]
+  },
+  seoul: {
+    cat_food: [
+      { id:"sl_f1", icon:"🍗", title:"BHC 炸雞配特調起司醬", desc:"外皮酥脆到誇張，強烈推薦起司脆皮口味" },
+      { id:"sl_f2", icon:"🍲", title:"陳玉華一隻雞", desc:"東大門巷弄老店，鮮美蒜頭高湯熬煮整隻嫩雞" },
+      { id:"sl_f3", icon:"🥩", title:"荒謬的生肉 豬五花吃到飽", desc:"厚度驚人的肥美大豬五花肉在鐵板烤得金黃酥脆，無限量供應" }
+    ],
+    cat_spot: [
+      { id:"sl_s1", icon:"⛩️", title:"景福宮 光化門", desc:"韓國五大宮殿之首，定時舉行換崗交接儀式" },
+      { id:"sl_s2", icon:"🏡", title:"北村韓屋村", desc:"完整保留數百棟傳統朝鮮青瓦韓屋" },
+      { id:"sl_s3", icon:"🗼", title:"N首爾塔 觀景台", desc:"南山山頂的標誌性地標，掛上浪漫的情人鎖俯瞰首爾夜景" }
+    ],
+    cat_tour: [
+      { id:"sl_t1", icon:"👘", title:"景福宮韓服華麗變裝", desc:"換上超精緻的宮廷韓服，免費進入景福宮" },
+      { id:"sl_t2", icon:"🪞", title:"弘大 韓系星級證件照拍攝", desc:"享受一對一精緻韓式妝髮造型與神級修圖技術" },
+      { id:"sl_t3", icon:"🎢", title:"樂天世界 穿校園制服狂歡", desc:"租借青春感爆棚的韓國高中制服，在市中心室內外樂園玩翻天" }
+    ]
+  },
+  busan: {
+    cat_food: [
+      { id:"bs_f1", icon:"🐷", title:"西面 豬肉湯飯", desc:"大火熬製清甜白湯，鋪滿嫩豬肉片，釜山魂料理" },
+      { id:"bs_f2", icon:"🍜", title:"開琴麥麵 冰鎮消暑麵", desc:"釜山特有小麥冷麵，碎冰牛骨高湯拌入特製辣醬" },
+      { id:"bs_f3", icon:"🥘", title:"海田烤腸 鹽燒調味半半", desc:"富平市場人氣老店，外焦內軟的肥美豬大腸" }
+    ],
+    cat_spot: [
+      { id:"bs_s1", icon:"🚃", title:"海雲台 藍線空中膠囊列車", desc:"超可愛馬卡龍微型小火車，身旁就是汪洋大海" },
+      { id:"bs_s2", icon:"🏡", title:"甘川洞文化村", desc:"沿著山坡整齊排列的彩色階梯式房屋，尋找小王子與狐狸" },
+      { id:"bs_s3", icon:"⛩️", title:"海東龍宮寺", desc:"罕見座落於海邊懸崖峭壁上的佛寺，伴隨海浪拍打聲" }
+    ],
+    cat_tour: [
+      { id:"bs_t1", icon:"🛳️", title:"五六島 天空步道巡禮", desc:"全透明玻璃鞋底直踩海面萬丈懸崖" },
+      { id:"bs_t2", icon:"⛵", title:"廣安里 豪華遊艇奢華夜遊", desc:"躺在豪華遊艇網床上，一邊品嚐免費香檳一邊觀賞廣安大橋燈光秀" },
+      { id:"bs_t3", icon:"🚡", title:"松島 海上水晶纜車", desc:"搭乘全透明底座的纜車跨越海面，直達岩南公園" }
+    ]
+  },
+  jeju: {
+    cat_food: [
+      { id:"jj_f1", icon:"🐖", title:"黑豬肉一條街 碳烤五花肉", desc:"在地特產黑豬肉，厚切木炭直火烤出驚人油脂" },
+      { id:"jj_f2", icon:"🍜", title:"姊妹麵條 濃郁黑豬肉湯麵", desc:"濟州島必吃傳統麵食，濃白豬大骨湯底配上厚切黑豬肉片" },
+      { id:"jj_f3", icon:"🦪", title:"明進鮑魚 鮮美石鍋飯", desc:"用新鮮鮑魚內臟與滿滿鮑魚片熬煮的極致鮮甜石鍋飯" }
+    ],
+    cat_spot: [
+      { id:"jj_s1", icon:"🌿", title:"城山日出峰", desc:"海底火山爆發形成的巨大綠色皇冠要塞，世界自然遺產" },
+      { id:"jj_s2", icon:"🏝️", title:"牛島 微風自行車環島", desc:"搭乘渡輪前往島中之島，品嚐招牌花生冰淇淋與純白沙灘景緻" }
+    ],
+    cat_tour: [
+      { id:"jj_t1", icon:"🍊", title:"濟州柑橘園 採摘手工體驗", desc:"親手摘採多汁香甜黃金柑橘，現採現吃" },
+      { id:"jj_t2", icon:"🐴", title:"漢拏山 馬場騎馬奔馳體驗", desc:"在漢拏山腳下的遼闊綠色草原上，穿上裝備體驗大自然騎行" },
+      { id:"jj_t3", icon:"🤿", title:"西歸浦 海女傳統潛水觀摩", desc:"親眼見證聯合國教科文組織遺產——濟州海女徒手潛入海中捕撈" }
+    ]
+  },
+  taipei: {
+    cat_food: [
+      { id:"tp_f1", icon:"🥟", title:"鼎泰豐 經典小籠包", desc:"黃金18摺極薄外皮，爆漿鮮美肉汁精緻無比" },
+      { id:"tp_f2", icon:"🥩", title:"林東芳牛肉麵", desc:"獨門中藥熬製湯頭，加入招牌特製牛油讓美味層次昇華" },
+      { id:"tp_f3", icon:"🍧", title:"思慕昔 芒果雪花冰", desc:"永康街地標甜點，細緻雪花冰磚堆疊爆量大塊香甜芒果肉" }
+    ],
+    cat_spot: [
+      { id:"tp_s1", icon:"🏢", title:"台北 101 觀景台", desc:"直達89樓阻尼器空中平台，俯瞰整個台北盆地" },
+      { id:"tp_s2", icon:"🏛️", title:"國立故宮博物院", desc:"收藏中華五千年歷史精華，必看翠玉白菜與肉形石" }
+    ],
+    cat_tour: [
+      { id:"tp_t1", icon:"🏮", title:"九份老街 與十分放天燈一日遊", desc:"漫步神隱少女風山城小巷，在鐵道旁寫下心願放天燈" },
+      { id:"tp_t2", icon:"♨️", title:"北投 頂級日式會館溫泉泡湯", desc:"探訪北投溫泉博物館與地熱谷，並在頂級日式會館享受白磺泉療癒" },
+      { id:"tp_t3", icon:"🍍", title:"郭元益 鳳梨酥手作 DIY", desc:"百年老店餅藝師傅親自指導，從揉麵糰到包餡親手烘焙鳳梨酥" }
+    ]
+  },
+  hualien: {
+    cat_food: [
+      { id:"hl_f1", icon:"🥟", title:"公正街蒸餃 小籠包", desc:"厚實Q彈帶甜味的外皮，高CP值在地爆汁首選" },
+      { id:"hl_f2", icon:"🫓", title:"老牌炸蛋蔥油餅", desc:"復興街黃車神級點心，高溫酥炸麵皮包裹爆漿半熟蛋" }
+    ],
+    cat_spot: [
+      { id:"hl_s1", icon:"🏔️", title:"太魯閣 燕子口步道", desc:"大理石巨型峽谷，氣勢磅礴" },
+      { id:"hl_s2", icon:"🌊", title:"七星潭 礫石海灘", desc:"絕美弧形海灣，坐在圓潤鵝卵石灘上聆聽太平洋海浪聲" },
+      { id:"hl_s3", icon:"🛤️", title:"貨櫃屋星巴克 洄瀾門市", desc:"由世界知名建築師隈研吾設計，白色交錯貨櫃極具現代感" }
+    ],
+    cat_tour: [
+      { id:"hl_t1", icon:"🛶", title:"清水斷崖 清晨獨木舟", desc:"在太平洋第一線海景中划行，迎接絕美日出" },
+      { id:"hl_t2", icon:"🐬", title:"花蓮港 太平洋賞鯨生態之旅", desc:"搭乘專業賞鯨船出海，看成群的飛旋海豚在太平洋跳躍起舞" },
+      { id:"hl_t3", icon:"🌲", title:"大農大富 平地森林單車慢活", desc:"漫步在台灣首座平地森林園區，穿梭在龍貓隧道的滿天綠蔭" }
+    ]
+  },
+  tainan: {
+    cat_food: [
+      { id:"tn_f1", icon:"🥩", title:"文章牛肉湯 現燙溫體牛", desc:"新鮮台南現宰溫體牛，直接澆上滾燙高湯的極致鮮甜" },
+      { id:"tn_f2", icon:"🥣", title:"同記安平豆花", desc:"遵循古法製造的細緻香綿傳統豆花，強烈推薦加入香濃黑糖水" },
+      { id:"tn_f3", icon:"🍚", title:"赤崁擔仔麵", desc:"百年傳承小吃，Q彈油麵淋上特製慢火熬煮鮮美肉燥與鮮蝦" }
+    ],
+    cat_spot: [
+      { id:"tn_s1", icon:"🏛️", title:"奇美博物館", desc:"純白希臘西洋神話宮殿建築，典藏無數名琴與西洋藝術" },
+      { id:"tn_s2", icon:"🏯", title:"安平古堡", desc:"台灣最古老的荷蘭式城堡遺跡，見證台南400年歷史興衰" }
+    ],
+    cat_tour: [
+      { id:"tn_t1", icon:"🛶", title:"四草綠色隧道 亞馬遜竹筏", desc:"搭乘古早竹筏穿梭在紅樹林交織而成的綠色夢幻隧道" },
+      { id:"tn_t2", icon:"🏮", title:"神農街 老街復古旗袍體驗", desc:"換上古典旗袍踏在木造老街與紅燈籠下，拍出時光倒流大片" },
+      { id:"tn_t3", icon:"🏺", title:"安平陶坊 手作拉坯體驗", desc:"在陶藝大師指導下，親手玩泥巴體驗傳統拉坯" }
+    ]
+  },
+  kaohsiung: {
+    cat_food: [
+      { id:"kh_f1", icon:"🍧", title:"渡船頭 海之冰大碗冰", desc:"首創倍數巨型水果大碗剉冰，盛夏解暑必備" },
+      { id:"kh_f2", icon:"🦆", title:"鴨肉珍 招牌鴨肉飯", desc:"鹽埕區一甲子老店，香嫩切片鴨肉淋上厚重帶甜的古法肉燥醬汁" },
+      { id:"kh_f3", icon:"🍲", title:"港園牛肉麵 乾拌拉麵", desc:"傳承數十年的驚人彈牙麵條，均勻拌入香濃豬油與厚切牛腱肉" }
+    ],
+    cat_spot: [
+      { id:"kh_s1", icon:"🌉", title:"駁二藝術特區", desc:"老舊海港倉庫完美蛻變成前衛藝術、市集與輕軌交織基地" },
+      { id:"kh_s2", icon:"🎡", title:"大港橋 旋轉開合秀", desc:"全台首座水平旋轉景觀橋，定時轉動開合，科技感十足" }
+    ],
+    cat_tour: [
+      { id:"kh_t1", icon:"🚢", title:"旗津渡輪 烤小卷單車半日遊", desc:"搭乘橫跨海港的渡輪，在旗津老街品嚐炭烤小卷並踩單車" },
+      { id:"kh_t2", icon:"🚠", title:"崗山之眼 天空廊道高空漫步", desc:"站在提琴造型的懸空吊橋頂端，極致俯瞰阿公店水庫" },
+      { id:"kh_t3", icon:"🏮", title:"美濃 客家紙傘彩繪工藝體驗", desc:"深入傳統客家小鎮，親手在純白油紙傘上揮毫彩繪留念" }
+    ]
+  },
+  beijing: {
+    cat_food: [
+      { id:"bj_f1", icon:"🦆", title:"全聚德 掛爐片皮烤鴨", desc:"百年老字號招牌片皮鴨，師傅現場片成108片，皮脆肉嫩令人叫絕" },
+      { id:"bj_f2", icon:"🥟", title:"慶豐包子鋪 老北京鮮肉包", desc:"毛澤東最愛的庶民早餐，多汁爆漿大肉包搭配熱豆漿" },
+      { id:"bj_f3", icon:"🍢", title:"南鑼鼓巷 冰糖葫蘆與豆汁", desc:"老北京傳統街頭零食，酸甜山楂糖衣裹山楂，旁邊搭配驚人豆汁挑戰" }
+    ],
+    cat_spot: [
+      { id:"bj_s1", icon:"🏯", title:"故宮博物院 午門穿越歷史", desc:"世界最大宮殿群，走進朱紅宮牆感受明清皇朝六百年的壯闊氣場" },
+      { id:"bj_s2", icon:"🧱", title:"八達嶺長城 雄關漫道", desc:"世界奇觀的必訪精華段，站上烽火台俯瞰連綿山脊的磅礴氣勢" },
+      { id:"bj_s3", icon:"🌿", title:"頤和園 昆明湖游船", desc:"皇家園林極致之作，搭乘龍舟遊覽十七孔橋與萬壽山倒影" }
+    ],
+    cat_tour: [
+      { id:"bj_t1", icon:"🎭", title:"天橋藝劇場 正宗北京雜技秀", desc:"觀賞連外國元首都讚嘆的高難度雜技表演，震撼視覺饗宴" },
+      { id:"bj_t2", icon:"🚲", title:"胡同深度騎遊人力車體驗", desc:"搭乘傳統三輪人力車穿梭東四胡同，聆聽大爺講述老北京四合院故事" },
+      { id:"bj_t3", icon:"🎨", title:"798 藝術區先鋒當代裝置巡禮", desc:"廢棄包豪斯工廠蛻變為亞洲最重要的當代藝術聚落，塗鴉牆超好拍" }
+    ]
+  },
+  shanghai: {
+    cat_food: [
+      { id:"sh_f1", icon:"🥟", title:"南翔饅頭店 蟹粉小籠包", desc:"豫園百年名店，蟹粉鮮肉湯汁從咬破皮瞬間爆出，鮮甜無比" },
+      { id:"sh_f2", icon:"🦀", title:"王寶和大酒店 大閘蟹套餐", desc:"每年九月陽澄湖大閘蟹現拆現吃，配上黃酒享受秋季限定珍饈" },
+      { id:"sh_f3", icon:"🍡", title:"城隍廟梨膏糖與糯米糰", desc:"走在老城隍廟小吃街，品嚐入口即化的傳統糯米糰與百年梨膏糖" }
+    ],
+    cat_spot: [
+      { id:"sh_s1", icon:"🌆", title:"外灘萬國建築博覽夜景", desc:"夜晚的黃浦江畔燈火通明，對岸陸家嘴三件套與百年歐式洋行交相輝映" },
+      { id:"sh_s2", icon:"🏙️", title:"上海中心大廈 118樓觀景台", desc:"登上中國第一高樓，632公尺的極致高空俯瞰魔都繁華全貌" },
+      { id:"sh_s3", icon:"🎡", title:"迪士尼樂園 奇幻童話城堡", desc:"亞洲規模最大的迪士尼園區，夜間煙火秀與城堡燈光秀是最高潮" }
+    ],
+    cat_tour: [
+      { id:"sh_t1", icon:"🚢", title:"黃浦江雙層觀光遊輪夜航", desc:"登上雙層觀光船，從水面仰望東方明珠與外灘的璀璨夜景" },
+      { id:"sh_t2", icon:"🛍️", title:"南京路步行街與新天地設計師街區", desc:"從百年老字號到國際奢品旗艦店，感受上海最時髦的消費文化" },
+      { id:"sh_t3", icon:"☕", title:"武康路老洋房咖啡館文青漫遊", desc:"騎上共享單車穿梭在法租界梧桐樹下，尋訪網紅老洋房改建咖啡館" }
+    ]
+  },
+  chengdu: {
+    cat_food: [
+      { id:"cd_f1", icon:"🌶️", title:"大龍燚火鍋 九宮格麻辣鍋", desc:"正宗成都老灶九宮格麻辣燙，沸騰紅油中涮毛肚腦花，越吃越上癮" },
+      { id:"cd_f2", icon:"🍜", title:"陳麻婆豆腐 百年正宗傳人", desc:"麻辣燙嫩的招牌豆腐淋上滿滿牛肉末與花椒，配白飯一碗接一碗" },
+      { id:"cd_f3", icon:"🧁", title:"寬窄巷子 三大炮與葉兒粑", desc:"走進清代古巷，品嚐現場撞碗作響的三大炮糯米糰與椒鹽葉兒粑" }
+    ],
+    cat_spot: [
+      { id:"cd_s1", icon:"🐼", title:"成都大熊貓繁育研究基地", desc:"近距離觀賞滾來滾去的萌萌大熊貓與小熊貓寶寶，超治癒療癒系體驗" },
+      { id:"cd_s2", icon:"🏞️", title:"青城山 道教聖地登山探秘", desc:"走訪道教發源地，在千年古松與雲霧繚繞中感受出世之境" },
+      { id:"cd_s3", icon:"🌊", title:"都江堰 兩千年水利工程奇觀", desc:"世界文化遺產，親眼見證秦代李冰父子治水智慧的偉大傑作" }
+    ],
+    cat_tour: [
+      { id:"cd_t1", icon:"🎭", title:"錦城演藝中心 川劇變臉秀", desc:"近距離觀賞神秘莫測的川劇變臉絕活，每次換臉都令全場驚嘆鼓掌" },
+      { id:"cd_t2", icon:"🎋", title:"熊貓抱竹互動 熊貓基地私人導覽", desc:"隨專業導覽員深入繁育基地，了解珍稀熊貓復育的動人故事" },
+      { id:"cd_t3", icon:"🛺", title:"錦里古街 夜遊民俗市集與糖畫", desc:"燈籠高掛的千年錦里，品嚐各式川味小吃並看師傅現場揮糖作畫" }
+    ]
+  },
+  xian: {
+    cat_food: [
+      { id:"xa_f1", icon:"🫓", title:"回民街 肉夾饃與冰峰汽水", desc:"西安必吃組合，酥脆白吉饃夾滿滷肉搭配在地限定橙色冰峰汽水" },
+      { id:"xa_f2", icon:"🍜", title:"老孫家泡饃 羊肉泡饃", desc:"將饃親手掰成指甲蓋大小再交廚師熬煮，濃郁羊骨湯是靈魂所在" },
+      { id:"xa_f3", icon:"🥣", title:"賈三灌湯包 小籠湯包", desc:"回族老字號的薄皮巨型灌湯包，吸管吸完湯再一口咬下去極其過癮" }
+    ],
+    cat_spot: [
+      { id:"xa_s1", icon:"🗿", title:"秦始皇兵馬俑博物館", desc:"八千件真人大小的陶俑沉默守衛兩千年，壯觀陣列令人震撼窒息" },
+      { id:"xa_s2", icon:"🏰", title:"西安城牆 夜間騎行環城", desc:"租一輛自行車騎上完整的明代城牆，感受千年古都在夜色中的壯麗" },
+      { id:"xa_s3", icon:"🕌", title:"大雁塔 大唐芙蓉園燈光秀", desc:"盛唐風情再現，夜間水幕電影與精彩的演繹噴泉秀壯觀絕美" }
+    ],
+    cat_tour: [
+      { id:"xa_t1", icon:"🎶", title:"大唐不夜城 盛唐歌舞沉浸體驗", desc:"換上唐朝漢服漫步在全中國最壯觀的仿唐步行商業街，與演員互動" },
+      { id:"xa_t2", icon:"🚂", title:"華山極頂 纜車驚險登頂之旅", desc:"搭乘垂直落差極大的纜車登上千尺絕壁，長空棧道挑戰膽量極限" },
+      { id:"xa_t3", icon:"🍳", title:"唐朝小吃學堂 手作肉夾饃課程", desc:"在廚藝老師指導下親手揉麵烤饃、滷製肉餡，帶走自己做的肉夾饃" }
+    ]
+  },
+  hanoi: {
+    cat_food: [
+      { id:"hn_f1", icon:"🍜", title:"Phở Thìn 河粉 Bò 老店", desc:"清澈醇厚的牛骨湯底，薄切半生牛肉在滾湯中瞬間熟成，香氣四溢" },
+      { id:"hn_f2", icon:"🥪", title:"Bánh Mì 越式法棍夾肉三明治", desc:"殖民地時代留下的法式麵包融入越南醃漬蔬菜與豬肉，一口多重享受" },
+      { id:"hn_f3", icon:"🍳", title:"Bún Chả 奧巴馬最愛烤肉米線", desc:"炭烤豬肉丸與豬五花浸在魚露甜湯中，搭配生菜包裹冷米線，清爽迷人" }
+    ],
+    cat_spot: [
+      { id:"hn_s1", icon:"🌿", title:"還劍湖 龜塔與玉山祠晨間散步", desc:"河內的心臟地帶，清晨湖畔有居民做太極的悠閒日常畫面極為迷人" },
+      { id:"hn_s2", icon:"🏛️", title:"胡志明陵寢與一柱廟文化巡禮", desc:"瞻仰越南國父遺容並探訪千年一柱廟，深入理解越南民族精神" },
+      { id:"hn_s3", icon:"🎨", title:"36古街老城區文青漫遊", desc:"每條街以傳統手工業命名，錫器街、絲綢街交織出濃郁殖民地老城風情" }
+    ],
+    cat_tour: [
+      { id:"hn_t1", icon:"🚢", title:"下龍灣 石灰岩奇島兩日郵輪", desc:"搭乘傳統木帆船在翡翠綠海中穿梭數千座石灰岩小島，世界自然奇觀" },
+      { id:"hn_t2", icon:"🎭", title:"昇龍水上木偶劇場 傳統演出", desc:"千年歷史的越南國寶水上木偶戲，在水面上演民間傳說與農村生活" },
+      { id:"hn_t3", icon:"🚲", title:"西湖畔租借腳踏車尋訪隱藏咖啡館", desc:"沿著河內最大湖泊騎行，偶遇掩映在緑意中的獨具風格越式咖啡館" }
+    ]
+  },
+  danang: {
+    cat_food: [
+      { id:"dn_f1", icon:"🍜", title:"Mì Quảng 峴港薑黃米麵", desc:"濃郁薑黃湯底帶著獨特香氣，搭配蝦仁豬肉與香脆米片，色澤誘人" },
+      { id:"dn_f2", icon:"🥗", title:"Bánh Xèo 脆皮越式煎餅", desc:"滋滋作響的薑黃米漿煎餅包入蝦仁豆芽，蘸魚露配生菜一起吃超清爽" },
+      { id:"dn_f3", icon:"🦞", title:"Nam Ô 漁村現烤海鮮大排檔", desc:"直接在漁港旁的大排檔享用剛捕撈的龍蝦、扇貝、血蚶，新鮮無可比擬" }
+    ],
+    cat_spot: [
+      { id:"dn_s1", icon:"🌉", title:"黃金橋 巨手托橋絕景打卡", desc:"被兩隻石砌巨手托起的金色拱橋，被CNN譽為全球最美橋梁之一" },
+      { id:"dn_s2", icon:"⛰️", title:"五行山 大理石山洞佛寺探秘", desc:"攀上大理石山岩，穿越自然形成的巨型洞穴，俯瞰峴港全城與海灣" },
+      { id:"dn_s3", icon:"🏖️", title:"美溪海灘 細白沙漫步日落", desc:"綿延三十公里的純白細沙海灘，水清沙白浪平靜，是越南最美沙灘之一" }
+    ],
+    cat_tour: [
+      { id:"dn_t1", icon:"🏮", title:"會安古城 百年燈籠老街夜遊", desc:"被燈籠點亮的UNESCO古鎮夜晚如夢似幻，搭乘竹筏放水燈祈願" },
+      { id:"dn_t2", icon:"🎣", title:"會安竹籃漁船 傳統捕魚體驗", desc:"搭乘越南特有的圓形竹籃船，在水面上旋轉漂流的奇特趣味體驗" },
+      { id:"dn_t3", icon:"🧘", title:"美溪海灘日出瑜珈與衝浪入門課", desc:"清晨在沙灘上隨教練完成日出冥想，下午換上衝浪板初次挑戰海浪" }
+    ]
+  },
+  hochiminh: {
+    cat_food: [
+      { id:"hcm_f1", icon:"🍜", title:"Hủ Tiếu Nam Vang 柬埔寨式米粉", desc:"透明豬骨清湯搭配豬肉、肝臟與蝦仁，口感輕盈是南越早餐首選" },
+      { id:"hcm_f2", icon:"🥩", title:"Bò 7 Món 七道牛肉料理全餐", desc:"從生牛肉沙拉到牛肉火鍋七種烹飪方式輪番上陣，牛肉控的終極挑戰" },
+      { id:"hcm_f3", icon:"☕", title:"Trung Nguyên 越南滴漏咖啡", desc:"滴漏壺慢慢渗透的濃郁Robusta豆，加入煉乳攪拌後香甜濃厚令人上癮" }
+    ],
+    cat_spot: [
+      { id:"hcm_s1", icon:"🏛️", title:"統一宮 越戰歷史活教材", desc:"南越政府舊總統府完整保留，地下碉堡與作戰室讓人直面越戰真實歷史" },
+      { id:"hcm_s2", icon:"🕌", title:"西貢聖母大教堂與中央郵局", desc:"法殖時代的新羅馬風格紅磚教堂與艾菲爾設計的郵局，是最熱門IG打卡地" },
+      { id:"hcm_s3", icon:"🛍️", title:"濱城市場 紀念品與特產大採購", desc:"胡志明最大傳統市場，從越南咖啡、腰果到絲巾紀念品應有盡有" }
+    ],
+    cat_tour: [
+      { id:"hcm_t1", icon:"🚣", title:"古芝地道 越戰地下隧道匍匐體驗", desc:"親身爬進越共戰士曾躲藏的狹窄土製地道，深刻感受戰爭歲月的艱辛" },
+      { id:"hcm_t2", icon:"🛺", title:"西貢深夜美食摩托車街頭之旅", desc:"坐上當地嚮導的摩托車穿梭霓虹夜市，品嚐只有在地人才知道的宵夜攤" },
+      { id:"hcm_t3", icon:"🌿", title:"湄公河三角洲 划槳穿越水椰林", desc:"搭船深入湄公河支流，划獨木舟穿越密密麻麻的水椰樹隧道，清幽絕美" }
+    ]
+  },
+  bangkok: {
+    cat_food: [
+      { id:"bk_f1", icon:"🍜", title:"Jay Fai 米其林一星炒麵炒飯", desc:"傳奇老奶奶戴護目鏡炒的米其林街頭炒麵，螃蟹蛋捲外酥內嫩令人瘋狂" },
+      { id:"bk_f2", icon:"🥣", title:"泰式酸辣蝦湯 Tom Yum Goong", desc:"檸檬草、南薑、酸橙葉熬出濃郁酸辣清湯，大蝦鮮甜在湯中完美升華" },
+      { id:"bk_f3", icon:"🍌", title:"Chatuchak 周末市集芒果糯米飯", desc:"新鮮芒果搭配椰奶浸泡的紫糯米，甜蜜滋味是泰國最完美的甜點體驗" }
+    ],
+    cat_spot: [
+      { id:"bk_s1", icon:"🛕", title:"大皇宮與玉佛寺 金碧輝煌", desc:"泰王室的精神聖地，鑲嵌彩色玻璃馬賽克的金塔在陽光下耀眼奪目" },
+      { id:"bk_s2", icon:"🌃", title:"空鐵BTS沿線 暹羅廣場購物天堂", desc:"從Siam Paragon到CentralWorld，東南亞最密集的高端購物中心聚集地" },
+      { id:"bk_s3", icon:"🚤", title:"昭披耶河 鄭王廟夕陽渡船體驗", desc:"搭乘傳統長尾船橫渡母親河，仰望夕陽染紅的鄭王廟高塔，美如畫作" }
+    ],
+    cat_tour: [
+      { id:"bk_t1", icon:"🌿", title:"水上市場 丹能莎朵划船採購", desc:"搭乘傳統木槳船穿梭彩色攤販之間，邊划邊吃現做炒粿條超有趣" },
+      { id:"bk_t2", icon:"🐘", title:"曼谷近郊 大象保護區倫理互動", desc:"在以保育為核心的大象保護區近距離餵食洗澡，不騎乘的有愛體驗" },
+      { id:"bk_t3", icon:"🍳", title:"泰式料理課程 從市場採購到上桌", desc:"跟著主廚逛早市挑選新鮮食材，回廚房學做三道泰式經典料理" }
+    ]
+  },
+  chiangmai: {
+    cat_food: [
+      { id:"cm_f1", icon:"🍛", title:"Khao Soi 清邁咖哩麵", desc:"北泰招牌料理，濃郁椰奶咖哩湯底搭配軟麵與酥脆炸麵，層次豐富" },
+      { id:"cm_f2", icon:"🌭", title:"薩木佩市場 烤香腸與炸豬皮", desc:"清晨老市場飄散著炭烤香氣，酸香北泰香腸搭配炸豬皮是最在地的早餐" },
+      { id:"cm_f3", icon:"🥗", title:"Larb 打拋豬肉沙拉", desc:"新鮮薄荷葉混合豬肉末、魚露、烤米粉，酸辣清爽，越吃越停不下來" }
+    ],
+    cat_spot: [
+      { id:"cm_s1", icon:"🌸", title:"素帖山雙龍寺 雲海佛寺奇景", desc:"纜車上山後俯瞰清邁盆地的雲海，寺院金塔在雲霧中若隱若現" },
+      { id:"cm_s2", icon:"🏯", title:"清邁古城護城河 自行車繞城探訪", desc:"租一輛自行車沿著方形護城河騎行，偶遇隱藏巷弄中的精品咖啡廳" },
+      { id:"cm_s3", icon:"🌼", title:"皇家花卉農業研究中心 百花盛宴", desc:"泰王后推動的花卉計畫，四季開滿鬱金香玫瑰，最美的IG拍攝聖地" }
+    ],
+    cat_tour: [
+      { id:"cm_t1", icon:"🏮", title:"清邁週六夜市 蠟染布料手工藝", desc:"沿著Wualai Road擺滿銀器、陶瓷、泰絲手工製品，是全泰最美工藝夜市" },
+      { id:"cm_t2", icon:"🧖", title:"古城內傳統泰式古法按摩體驗", desc:"由受認證的治療師進行正宗泰式按摩，消除旅途疲勞恢復全身活力" },
+      { id:"cm_t3", icon:"🎨", title:"泰式傳統傘紙製作工坊 Bo Sang", desc:"走進清邁傘村，親手以竹骨桑紙製作並彩繪一把屬於自己的泰式傳統傘" }
+    ]
+  },
+  phuket: {
+    cat_food: [
+      { id:"pk_f1", icon:"🦞", title:"西沙克碼頭 炭烤整隻龍蝦", desc:"直接在漁港旁碳烤剛捕撈的波士頓龍蝦，淋上大蒜奶油汁鮮甜無敵" },
+      { id:"pk_f2", icon:"🍜", title:"Pad Thai 炒河粉 路邊攤正宗版", desc:"鑄鐵大鍋大火翻炒的金黃河粉，加入蝦乾韭黃與花生碎，是泰國靈魂料理" },
+      { id:"pk_f3", icon:"🌮", title:"普吉鎮老街 Moo Hong 紅燒豬肉飯", desc:"老普吉鎮閩南移民傳承的紅燒豬肉，油脂充分融合的濃郁肉汁配飯超下飯" }
+    ],
+    cat_spot: [
+      { id:"pk_s1", icon:"🏖️", title:"芭東海灘 翡翠海水浮潛體驗", desc:"普吉最熱鬧的海灘，清澈海水能見度極高，珊瑚礁和熱帶魚近在咫尺" },
+      { id:"pk_s2", icon:"🏝️", title:"皮皮島 瑪雅灣電影場景一日遊", desc:"搭乘快艇前往《海灘》電影取景地，白沙碧海石灰岩峭壁美得像天堂" },
+      { id:"pk_s3", icon:"🛕", title:"查龍寺 普吉最神聖佛教聖地", desc:"島上最重要的寺廟，金碧輝煌的寶塔與白象雕像俯瞰整個普吉南部" }
+    ],
+    cat_tour: [
+      { id:"pk_t1", icon:"🤿", title:"珊瑚島浮潛與拖曳傘高空體驗", desc:"乘快艇抵達珊瑚島，在清澈海底與熱帶魚共泳，再飛上高空俯瞰島嶼" },
+      { id:"pk_t2", icon:"🌅", title:"普羅蒙海角 日落觀景台朝聖", desc:"普吉最西端的海岬，每到日落時刻數百人齊聚，共同仰望安達曼海的橙紅天空" },
+      { id:"pk_t3", icon:"🚣", title:"攀牙灣 皮划艇穿越海蝕洞奇景", desc:"划進石灰岩山壁下的神秘陰暗洞穴，眼前豁然開朗的碧綠內海令人屏息" }
+    ]
+  },
+  daegu: {
+    cat_food: [
+      { id:"dg_f1", icon:"🍗", title:"東城路炸雞啤酒 韓式炸雞聖地", desc:"大邱是韓式炸雞的發源城市，酥脆炸雞配冰涼生啤是最道地的大邱夜生活" },
+      { id:"dg_f2", icon:"🥘", title:"西門市場 納作 納豆拌飯", desc:"大邱傳統市場的在地靈魂料理，黏稠納豆與辣醬拌入溫熱白飯，平民美味" },
+      { id:"dg_f3", icon:"🌶️", title:"安吉郎 烤腸一條街碳烤腸", desc:"大邱最知名的烤腸街，豬大腸在炭火上烤到金黃焦脆，配大蒜生菜一起包著吃" }
+    ],
+    cat_spot: [
+      { id:"dg_s1", icon:"🏘️", title:"金光石路 巷弄壁畫藝術街", desc:"大邱最浪漫的老城巷弄，彩色壁畫訴說著詩人金光石的愛情故事，極好拍" },
+      { id:"dg_s2", icon:"⛪", title:"大邱第一教會 近代建築巡禮", desc:"日治時代遺留的紅磚哥德式教堂矗立在老城區，見證大邱百年近代化歷史" },
+      { id:"dg_s3", icon:"💊", title:"藥令市場 韓藥材百年老街", desc:"全韓最大的傳統漢藥材市場，百種藥材香氣撲鼻，藥材博物館深入了解韓醫文化" }
+    ],
+    cat_tour: [
+      { id:"dg_t1", icon:"👘", title:"서문시장 傳統韓服租借沉浸體驗", desc:"大邱韓服以傳統色彩鮮豔著稱，換上後穿梭在近代骨董街拍出時代感大片" },
+      { id:"dg_t2", icon:"🚡", title:"八公山纜車 大邱盆地全景展望", desc:"搭乘纜車登上大邱守護山，俯瞰整個大邱盆地的開闊城市全景" },
+      { id:"dg_t3", icon:"🎶", title:"大邱音樂劇節 K-Musical 劇場體驗", desc:"大邱以音樂劇之都聞名韓國，欣賞一場精彩的韓國原創音樂劇演出" }
+    ]
+  },
+  hoian: {
+    cat_food: [
+      { id:"ha_f1", icon:"🥣", title:"Cao Lầu 會安特製高樓麵", desc:"只用古井井水才能製作的灰白色粗麵，搭配炸米片與叉燒，是全越南獨一無二的味道" },
+      { id:"ha_f2", icon:"🥟", title:"白玫瑰餃 Bánh Bao Bánh Vạc", desc:"薄透如白玫瑰花瓣的蒸蝦餃，造型精緻典雅，是會安最具代表性的古城美食" },
+      { id:"ha_f3", icon:"🥐", title:"Morning Glory 融合越法創意料理", desc:"古城最知名餐廳，以傳統越南食材演繹現代創意菜，每道都是視覺與味覺的驚喜" }
+    ],
+    cat_spot: [
+      { id:"ha_s1", icon:"🏮", title:"古城河岸 千盞燈籠夜景", desc:"每逢農曆初一十五關閉電燈，整座古城以燭光與花燈點亮，浪漫得如夢如幻" },
+      { id:"ha_s2", icon:"🌉", title:"來遠橋 日本廊橋四百年奇蹟", desc:"1593年日本商人建造的有頂拱橋，橫跨運河四百年仍屹立，是會安最重要地標" },
+      { id:"ha_s3", icon:"🏖️", title:"安邦海灘 岩石礁石自然游泳", desc:"距離古城僅五分鐘，清澈碧藍的海灘幾乎未過度開發，是古城旅客的私藏秘境" }
+    ],
+    cat_tour: [
+      { id:"ha_t1", icon:"✂️", title:"古城裁縫街 24小時訂製專屬服裝", desc:"會安以神速裁縫聞名全球，挑選布料後只需一天即可取件，性價比極高" },
+      { id:"ha_t2", icon:"🎨", title:"燈籠工坊 親手製作竹骨絲綢燈籠", desc:"跟著師傅學習彎竹骨、縫絲綢，做出一盞屬於自己的古城燈籠帶回家" },
+      { id:"ha_t3", icon:"🚲", title:"安邦海灘 稻田間騎單車慢遊", desc:"沿著翠綠水田與椰子樹林間的小徑騎行，感受中越農村鄉間清晨的寧靜之美" }
+    ]
+  },
+  pattaya: {
+    cat_food: [
+      { id:"pt_f1", icon:"🦞", title:"芭達雅漁港 海鮮碳烤市場自選", desc:"直接在漁市場挑選新鮮海產交給師傅現烤，龍蝦、扇貝、皮皮蝦論斤計價超划算" },
+      { id:"pt_f2", icon:"🍜", title:"芭達雅步行街 泰式船麵夜宵", desc:"步行街旁的路邊攤深夜飄香，濃郁豬血湯底的泰式船麵是夜遊後最完美的收尾" },
+      { id:"pt_f3", icon:"🥭", title:"Central Festival 頂樓 海景下午茶", desc:"在俯瞰芭達雅灣的高空餐廳享用芒果冰沙甜點，看著夕陽緩緩沒入暹羅灣" }
+    ],
+    cat_spot: [
+      { id:"pt_s1", icon:"🏖️", title:"珊瑚島 全日透明玻璃船浮潛", desc:"搭乘快艇前往珊瑚島，清澈海底珊瑚礁群近在眼前，水上活動項目多元豐富" },
+      { id:"pt_s2", icon:"🌊", title:"Silver Lake 銀湖 奇石山水怪奇莊園", desc:"芭達雅最奇特的地標，怪石嶙峋的人工造景如異世界，是絕佳的網美拍攝場所" },
+      { id:"pt_s3", icon:"🌸", title:"農努文化村 泰國傳統文化大觀園", desc:"一票玩盡泰象表演、傳統舞蹈、泰拳競技與人妖秀，是深入了解泰文化的最佳場所" }
+    ],
+    cat_tour: [
+      { id:"pt_t1", icon:"💃", title:"蒂芬妮人妖秀 世界頂尖表演藝術", desc:"連續多年獲選亞洲最佳秀場，華麗燈光與精緻服裝令人目眩神迷，演技令人嘆服" },
+      { id:"pt_t2", icon:"🚤", title:"暹羅灣日落遊船雞尾酒派對", desc:"搭乘豪華遊輪出海，在暹羅灣迷人的橙紅晚霞下，舉杯共享開放式甲板派對" },
+      { id:"pt_t3", icon:"🏄", title:"Surf House 室內人工衝浪機體驗", desc:"不需要風浪也能衝浪！全天候運作的人工造浪池由教練陪同指導，超刺激新體驗" }
+    ]
+  }
+};
+
+const GENERIC_POOL = {
+  morning: [
+    { icon:"☕", title:"探訪在地特色獨立咖啡館", desc:"品嚐店主親自烘焙的豆子，一邊規劃今日自由行路線。" },
+    { icon:"🌿", title:"前往城市中央綠地森林公園散步", desc:"享受清晨微風與在地居民的日常律動，拍照打卡留念。" },
+    { icon:"🛍️", title:"悠閒漫步在地文創復古雜貨街區", desc:"尋找隱藏在巷弄中的手工藝品店，挑選精緻紀念品。" },
+    { icon:"🏛️", title:"參觀當代藝術美術館展覽", desc:"欣賞前衛藝術家的視覺衝擊，提升旅行的心靈質感。" },
+    { icon:"🥐", title:"朝聖在地排隊烘焙坊享用歐式早午餐", desc:"剛出爐的酥脆可頌搭配香濃拿鐵，開啟美好的一天。" }
+  ],
+  lunch: [
+    { icon:"🍱", title:"品嚐精緻商業定食餐盒", desc:"主菜配上精緻小菜與熱湯，美味又極具高性價比。" },
+    { icon:"🍔", title:"造訪在地美式手工漢堡排專賣店", desc:"炭烤多汁厚切牛排肉搭配融化起司，極度邪惡滿足。" },
+    { icon:"🍛", title:"尋找巷弄內隱藏版熟成咖哩專賣店", desc:"香氣濃郁的慢火熬煮醬汁，佐以軟嫩肉塊與溫泉蛋。" },
+    { icon:"🍜", title:"前往老城區品嚐傳承三代的私房手工麵", desc:"口感極具彈性的手打麵條，吸附飽滿的濃郁經典高湯。" },
+    { icon:"🌾", title:"嘗試特色石鍋紫米拌飯與大醬湯", desc:"聽著石鍋發出滋滋聲響，拌入濃郁辣醬與焦香鍋巴。" }
+  ],
+  afternoon: [
+    { icon:"🏺", title:"參加在地傳統手工藝工作坊手作體驗", desc:"在老師傅指導下，親自製作一件屬於自己的旅行紀念品。" },
+    { icon:"🚶", title:"漫步在當地最有名的時尚設計林蔭大道", desc:"看著街上新潮男女的穿搭，逛逛各大國際旗艦店。" },
+    { icon:"🍮", title:"朝聖社群爆紅的高顏值復古甜點店", desc:"點一份手工焦糖布丁與蘇打聖代，拍出最精緻的網美照。" },
+    { icon:"📸", title:"在知名地標對面的露天景觀看台捕捉大片", desc:"找好最佳拍照角度，與整座城市的代表性高空景觀留下震撼合影。" },
+    { icon:"🛍️", title:"朝聖大型在地超市展開零食大採購", desc:"挖掘各種在地限定口味的泡麵、巧克力與特色調味料。" }
+  ],
+  dinner: [
+    { icon:"🥩", title:"享用在地極致高空海陸精緻大餐", desc:"頂級熟成牛排搭配炭烤大龍蝦，慶祝無與倫比的精彩假期。" },
+    { icon:"🏮", title:"深入充滿煙火氣的在地夜市一條街", desc:"拿著各式小吃在霓虹燈下大快朵頤，體驗最接地氣的庶民夜生活。" },
+    { icon:"🛳️", title:"搭乘景觀豪華遊船沿江享用自助晚宴", desc:"在現場樂隊演奏的浪漫氛圍中，一邊品嚐海鮮一邊欣賞兩岸璀璨燈火。" },
+    { icon:"🍻", title:"前往在地獨立精釀啤酒廠享用美式烤肋排餐", desc:"點一份四色生啤點滴組合，搭配微甜焦香的高級豬肋排。" },
+    { icon:"🌌", title:"前往頂樓露天星空酒吧享用創意調酒", desc:"在迷幻樂音與絕美星空下舉杯，拍出極致奢華的都市夜景照。" }
+  ]
+};
+
+// =====================================================
+// 狀態
+// =====================================================
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+
+let formData = {
+  country: "",
+  city: "",
+  airport: "TPE",
+  startDate: null,
+  endDate: null,
+  people: 2,
+  budget: 60000,
+  activities: new Set()
+};
+
+let calYear = 2026, calMonth = 5; // 6月
+
+// =====================================================
+// SessionStorage 持久化
+// =====================================================
+function saveState() {
+  const d = {
+    country: formData.country,
+    city: formData.city,
+    airport: formData.airport,
+    startDate: formData.startDate ? formData.startDate.toISOString() : null,
+    endDate: formData.endDate ? formData.endDate.toISOString() : null,
+    people: formData.people,
+    budget: formData.budget,
+    activities: Array.from(formData.activities),
+    currentStep,
+    calYear,
+    calMonth
+  };
+  try { sessionStorage.setItem("travelWizard", JSON.stringify(d)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = sessionStorage.getItem("travelWizard");
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    formData.country = d.country || "";
+    formData.city    = d.city    || "";
+    formData.airport = d.airport || "TPE";
+    formData.startDate = d.startDate ? new Date(d.startDate) : null;
+    formData.endDate   = d.endDate   ? new Date(d.endDate)   : null;
+    formData.people = d.people || 2;
+    formData.budget = d.budget || 60000;
+    formData.activities = new Set(d.activities || []);
+    currentStep = d.currentStep || 1;
+    calYear = d.calYear || 2026;
+    calMonth = d.calMonth || 5;
+  } catch(e) {}
+}
+
+// =====================================================
+// 建立 Progress Bar
+// =====================================================
+function buildProgressSteps() {
+  const container = document.getElementById("progress-steps");
+  container.innerHTML = "";
+  const t = I18N[currentLang];
+  STEP_META.forEach((meta, i) => {
+    const stepNum = i + 1;
+    const node = document.createElement("div");
+    node.className = "step-node";
+    node.id = `pnode-${stepNum}`;
+    const isDone = stepNum < currentStep;
+    const isActive = stepNum === currentStep;
+    const label = t.step_labels[i] || meta.label;
+    node.innerHTML = `
+      <div class="step-circle ${isDone ? "done" : isActive ? "active" : ""}">${isDone ? "✓" : stepNum}</div>
+      <div class="step-label">${label}</div>`;
+    container.appendChild(node);
+    if (i < STEP_META.length - 1) {
+      const conn = document.createElement("div");
+      conn.className = "step-connector" + (isDone ? " done" : "");
+      container.appendChild(conn);
+    }
+  });
+  document.getElementById("progress-fill").style.width = (currentStep / TOTAL_STEPS * 100) + "%";
+  document.getElementById("prog-cur").innerText = currentStep;
+  document.getElementById("prog-desc").innerText = I18N[currentLang].step_labels[currentStep - 1];
+}
+
+// =====================================================
+// 步驟切換
+// =====================================================
+function goToStep(n) {
+  document.querySelectorAll(".step-panel").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(`step-${n}`);
+  if (target) target.classList.add("active");
+  document.getElementById("wizard-body").style.display = "block";
+  document.getElementById("result-panel").classList.remove("show");
+  document.getElementById("wizard-footer").style.display = "flex";
+  currentStep = n;
+  buildProgressSteps();
+  updateFooterButtons();
+  if (n === 1) renderAirports();
+  if (n === 2) renderCalendar();
+  if (n === 3) { document.getElementById("s-people").value = formData.people; document.getElementById("s-budget").value = formData.budget; updateSliders(); }
+  if (n === 4) renderActivities();
+  if (n === 5) renderSummary();
+  saveState();
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep === TOTAL_STEPS) {
+    generateItinerary();
+    return;
+  }
+  goToStep(currentStep + 1);
+}
+
+function prevStep() {
+  if (currentStep <= 1) return;
+  goToStep(currentStep - 1);
+}
+
+function updateFooterButtons() {
+  const backBtn = document.getElementById("btn-back");
+  const nextBtn = document.getElementById("btn-next");
+  backBtn.disabled = currentStep === 1;
+  const tF = I18N[currentLang];
+  backBtn.innerText = tF.btn_back;
+  if (currentStep === TOTAL_STEPS) {
+    nextBtn.textContent = tF.btn_generate;
+    nextBtn.className = "btn btn-next generate";
+  } else {
+    nextBtn.textContent = tF.btn_next;
+    nextBtn.className = "btn btn-next";
+  }
+}
+
+// =====================================================
+// Validation
+// =====================================================
+function validateStep(n) {
+  hideAllVal();
+  if (n === 1) {
+    if (!formData.country || !formData.city) {
+      showVal("val-1"); return false;
+    }
+  }
+  if (n === 2) {
+    if (!formData.startDate || !formData.endDate) {
+      showVal("val-2"); return false;
+    }
+  }
+  if (n === 4) {
+    if (formData.activities.size === 0) {
+      showVal("val-4"); return false;
+    }
+  }
+  return true;
+}
+function showVal(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 3500); }
+}
+function hideAllVal() {
+  document.querySelectorAll(".val-msg").forEach(e => e.classList.remove("show"));
+}
+
+// =====================================================
+// Step 1: 國家 & 城市
+// =====================================================
+function selectCountry(code) {
+  if (formData.country !== code) {
+    // 預防性清除
+    formData.city = "";
+    formData.startDate = null;
+    formData.endDate = null;
+    formData.activities.clear();
+    updateDateDisplay();
+  }
+  formData.country = code;
+  document.querySelectorAll(".country-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("cn-" + code).classList.add("active");
+  renderCities();
+  renderAirports();
+  saveState();
+}
+
+function renderCities() {
+  const area = document.getElementById("city-area");
+  const cities = CITIES[formData.country];
+  if (!cities) { area.innerHTML = `<div class="city-placeholder">${I18N[currentLang].city_ph}</div>`; return; }
+  const grid = document.createElement("div");
+  grid.className = "city-grid";
+  cities.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "city-card" + (formData.city === c.id ? " active" : "");
+    card.onclick = () => selectCity(c.id);
+    card.innerHTML = `<div class="city-icon-area">${c.icon}</div>
+      <div class="city-info"><div class="city-name">${c.name}</div><div class="city-kw">${c.kw}</div></div>`;
+    grid.appendChild(card);
+  });
+  area.innerHTML = "";
+  area.appendChild(grid);
+}
+
+function selectCity(id) {
+  formData.city = id;
+  // 如切換城市，清空體驗選擇（防邏輯衝突）
+  formData.activities.clear();
+  renderCities();
+  saveState();
+}
+
+function renderAirports() {
+  const row = document.getElementById("airport-row");
+  row.innerHTML = "";
+  const airports = formData.country ? (AIRPORTS[formData.country] || AIRPORTS.zh) : AIRPORTS.zh;
+  if (!formData.airport || !airports.find(a => a.code === formData.airport)) {
+    formData.airport = airports[0].code;
+  }
+  airports.forEach(ap => {
+    const chip = document.createElement("div");
+    chip.className = "airport-chip" + (formData.airport === ap.code ? " active" : "");
+    chip.onclick = () => { formData.airport = ap.code; renderAirports(); saveState(); };
+    chip.innerHTML = `<span class="chip-iata">${ap.code}</span><span class="chip-name">${ap.name}</span>`;
+    row.appendChild(chip);
+  });
+}
+
+// =====================================================
+// Step 2: 日期
+// =====================================================
+function renderCalendar() {
+  const months = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+  document.getElementById("cal-title").innerText = `${calYear} 年 ${months[calMonth]}`;
+  const grid = document.getElementById("calendar-grid");
+  grid.innerHTML = "";
+  ["日","一","二","三","四","五","六"].forEach(w => {
+    const el = document.createElement("div"); el.className = "weekday"; el.innerText = w; grid.appendChild(el);
+  });
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 0; i < firstDay; i++) {
+    const e = document.createElement("div"); e.className = "day empty"; grid.appendChild(e);
+  }
+  for (let d = 1; d <= totalDays; d++) {
+    const dateObj = new Date(calYear, calMonth, d);
+    const div = document.createElement("div");
+    div.className = "day";
+    div.innerText = d;
+    const t = dateObj.getTime();
+    if (dateObj < today) { div.classList.add("past"); }
+    else {
+      if (formData.startDate && t === formData.startDate.getTime()) div.classList.add("selected-start");
+      else if (formData.endDate && t === formData.endDate.getTime()) div.classList.add("selected-end");
+      else if (formData.startDate && formData.endDate && dateObj > formData.startDate && dateObj < formData.endDate) div.classList.add("in-range");
+      div.onclick = () => handleDateClick(dateObj);
+    }
+    grid.appendChild(div);
+  }
+  updateDateDisplay();
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function handleDateClick(dateObj) {
+  if (!formData.startDate || (formData.startDate && formData.endDate)) {
+    formData.startDate = dateObj;
+    formData.endDate = null;
+  } else {
+    if (dateObj <= formData.startDate) { formData.startDate = dateObj; formData.endDate = null; }
+    else { formData.endDate = dateObj; }
+  }
+  renderCalendar();
+  saveState();
+}
+
+function updateDateDisplay(lang) {
+  const L = lang || currentLang;
+  const t = I18N[L];
+  const fmt = d => d ? `${d.getMonth()+1}/${d.getDate()}` : "--";
+  document.getElementById("date-start-val").innerText = fmt(formData.startDate);
+  document.getElementById("date-end-val").innerText   = fmt(formData.endDate);
+  const days = getDays();
+  document.getElementById("date-days-val").innerText = days > 0 ? `${days} ${t.day_unit}` : `0 ${t.day_unit}`;
+}
+
+function getDays() {
+  if (!formData.startDate || !formData.endDate) return 0;
+  return Math.ceil(Math.abs(formData.endDate - formData.startDate) / 86400000) + 1;
+}
+
+// =====================================================
+// Step 3: 滑桿
+// =====================================================
+function updateSliders() {
+  formData.people = parseInt(document.getElementById("s-people").value);
+  formData.budget = parseInt(document.getElementById("s-budget").value);
+  const tS = I18N[currentLang];
+  document.getElementById("people-val").innerText = `${formData.people} ${tS.people_unit}`;
+  document.getElementById("budget-val").innerText = `${tS.budget_prefix} ${formData.budget.toLocaleString()}`;
+  const b = formData.budget;
+  document.getElementById("br-flight").innerText = `${tS.budget_prefix} ${Math.round(b * 0.35).toLocaleString()}`;
+  document.getElementById("br-hotel").innerText  = `${tS.budget_prefix} ${Math.round(b * 0.30).toLocaleString()}`;
+  document.getElementById("br-food").innerText   = `${tS.budget_prefix} ${Math.round(b * 0.20).toLocaleString()}`;
+  document.getElementById("br-play").innerText   = `${tS.budget_prefix} ${Math.round(b * 0.15).toLocaleString()}`;
+  const days = getDays() || 5;
+  const ppd = b / (days * formData.people);
+  const warn = document.getElementById("budget-warn");
+  warn.style.display = ppd < 4000 ? "block" : "none";
+  saveState();
+}
+
+// =====================================================
+// Step 4: 活動
+// =====================================================
+const CAT_KEYS = { cat_food: "cat_food", cat_spot: "cat_spot", cat_tour: "cat_tour" };
+function getCatLabel(cat) {
+  const t = I18N[currentLang];
+  return t[cat] || cat;
+}
+
+function renderActivities() {
+  const container = document.getElementById("activities-container-step4");
+  container.innerHTML = "";
+  if (!formData.city || !CITY_ACTIVITIES[formData.city]) return;
+  const data = CITY_ACTIVITIES[formData.city];
+  ["cat_food","cat_spot","cat_tour"].forEach(cat => {
+    if (!data[cat] || !data[cat].length) return;
+    const label = document.createElement("div");
+    label.className = "activity-section-title";
+    label.innerText = getCatLabel(cat);
+    container.appendChild(label);
+    const grid = document.createElement("div");
+    grid.className = "activity-grid";
+    data[cat].forEach(act => {
+      const card = document.createElement("div");
+      card.className = "activity-card" + (formData.activities.has(act.id) ? " active" : "");
+      card.onclick = () => toggleActivity(act.id);
+      card.innerHTML = `<div class="act-icon">${act.icon}</div>
+        <div style="flex:1"><div class="act-title">${act.title}</div><div class="act-desc">${act.desc}</div></div>
+        <div class="act-check">${formData.activities.has(act.id) ? "✓" : ""}</div>`;
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+  const tA = I18N[currentLang];
+  const s4sub = document.getElementById("s4-sub");
+  if (s4sub) s4sub.innerHTML = `${tA.s4_sub_pre}<b id="act-count">${formData.activities.size}</b>${tA.s4_sub_suf}`;
+  else { const ac = document.getElementById("act-count"); if(ac) ac.innerText = formData.activities.size; }
+}
+
+function toggleActivity(id) {
+  formData.activities.has(id) ? formData.activities.delete(id) : formData.activities.add(id);
+  renderActivities();
+  saveState();
+}
+
+// =====================================================
+// Step 5: 摘要
+// =====================================================
+function renderSummary() {
+  const tR = I18N[currentLang];
+  const cityObj = (CITIES[formData.country] || []).find(c => c.id === formData.city);
+  const cityName = cityObj ? cityObj.name : "--";
+  const days = getDays();
+  const fmt = d => d ? `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}` : "--";
+  const countryName = (tR.countries || {})[formData.country] || formData.country;
+  const grid = document.getElementById("summary-grid");
+  grid.innerHTML = `
+    <div class="sum-card highlight">
+      <div class="sum-card-label">${tR.sum_dest}</div>
+      <div class="sum-card-val">${cityObj ? cityObj.icon : ""} ${cityName}</div>
+      <div class="sum-card-sub">${countryName}</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">${tR.sum_airport}</div>
+      <div class="sum-card-val">${formData.airport}</div>
+      <div class="sum-card-sub">${tR.sum_depart_sub}</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">${tR.sum_period}</div>
+      <div class="sum-card-val">${days} ${tR.day_unit}</div>
+      <div class="sum-card-sub">${fmt(formData.startDate)} ～ ${fmt(formData.endDate)}</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">${tR.sum_people}</div>
+      <div class="sum-card-val">${formData.people} ${tR.people_unit}</div>
+      <div class="sum-card-sub">${tR.sum_per_day}${Math.round(formData.budget / (days * formData.people)).toLocaleString()}</div>
+    </div>
+    <div class="sum-card" style="grid-column:1/-1">
+      <div class="sum-card-label">${tR.sum_budget}</div>
+      <div class="sum-card-val">${tR.budget_prefix} ${formData.budget.toLocaleString()}</div>
+      <div class="sum-card-sub">${tR.sum_budget_sub}</div>
+    </div>`;
+
+  // 活動 tags
+  const tagList = document.getElementById("act-tag-list");
+  const sumActLabel = document.getElementById("sum-act-label-text");
+  if (sumActLabel) sumActLabel.innerText = tR.sum_act_label;
+  tagList.innerHTML = "";
+  if (formData.activities.size === 0) {
+    tagList.innerHTML = `<span class="act-tag-empty">${tR.act_empty}</span>`;
+    return;
+  }
+  const cityData = CITY_ACTIVITIES[formData.city] || {};
+  formData.activities.forEach(id => {
+    ["cat_food","cat_spot","cat_tour"].forEach(cat => {
+      const found = (cityData[cat] || []).find(a => a.id === id);
+      if (found) {
+        const tag = document.createElement("div");
+        tag.className = "act-tag";
+        tag.innerText = found.icon + " " + found.title;
+        tagList.appendChild(tag);
+      }
+    });
+  });
+}
+
+// =====================================================
+// 行程生成
+// =====================================================
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function getRand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+function generateItinerary() {
+  document.getElementById("wizard-body").style.display = "none";
+  document.getElementById("wizard-footer").style.display = "none";
+  const panel = document.getElementById("result-panel");
+  panel.classList.add("show");
+  buildTimeline();
+  buildBudgetTab();
+  panel.scrollIntoView({ behavior: "smooth" });
+  try { sessionStorage.removeItem("travelWizard"); } catch(e) {}
+}
+
+function buildTimeline() {
+  const container = document.getElementById("tab-timeline");
+  container.innerHTML = "";
+  const tT = I18N[currentLang];
+  const days = getDays();
+  const cityData = CITY_ACTIVITIES[formData.city] || {};
+  const userFood = [], userSpot = [], userTour = [];
+  formData.activities.forEach(id => {
+    const inFood = (cityData.cat_food || []).find(x => x.id === id);
+    if (inFood) { userFood.push(inFood); return; }
+    const inSpot = (cityData.cat_spot || []).find(x => x.id === id);
+    if (inSpot) { userSpot.push(inSpot); return; }
+    const inTour = (cityData.cat_tour || []).find(x => x.id === id);
+    if (inTour) { userTour.push(inTour); }
+  });
+  const mp = shuffleArr(GENERIC_POOL.morning);
+  const lp = shuffleArr(GENERIC_POOL.lunch);
+  const ap = shuffleArr(GENERIC_POOL.afternoon);
+  const dp = shuffleArr(GENERIC_POOL.dinner);
+
+
+
+  for (let d = 1; d <= days; d++) {
+    const section = document.createElement("div");
+    section.className = "day-timeline";
+    section.innerHTML = `<div class="day-badge">DAY ${d}</div>
+      <div class="day-heading"><span>${tT.day_prefix}${d}${tT.day_suffix}</span><span style="font-size:12px;color:var(--text-sub);font-weight:400;">${tT.day_theme}</span></div>
+      <div id="slots-d-${d}"></div>`;
+    container.appendChild(section);
+    const sc = document.getElementById(`slots-d-${d}`);
+
+    const slots = [
+      { label:tT.slot_morning,   pool:userSpot, generic:mp, isFood:false },
+      { label:tT.slot_lunch,     pool:userFood, generic:lp, isFood:true },
+      { label:tT.slot_afternoon, pool:userTour, generic:ap, isFood:false },
+      { label:tT.slot_dinner,    pool:userFood, generic:dp, isFood:true }
+    ];
+
+    slots.forEach(s => {
+      let item = null, isCustom = false;
+      if (s.pool && s.pool.length > 0) { item = s.pool.shift(); isCustom = true; }
+      else if (s.generic.length > 0) { item = s.generic.shift(); }
+      if (!item) return;
+      const costText = isCustom ? getRand(tT.cost_custom) : s.isFood ? getRand(tT.cost_food) : getRand(tT.cost_spot);
+      const isFree = costText.includes("免費");
+      const card = document.createElement("div");
+      card.className = "slot-card";
+      card.innerHTML = `
+        <div class="slot-header">
+          <div class="slot-meta-left">
+            <span class="slot-period">${s.label}</span>
+            <span class="slot-tag ${isCustom ? "custom" : ""}">${isCustom ? tT.tag_custom : tT.tag_generic}</span>
+          </div>
+          <span class="slot-cost ${isFree ? "free" : ""}">${costText}</span>
+        </div>
+        <div class="slot-body">
+          <div class="slot-emoji">${item.icon}</div>
+          <div><div class="slot-name">${item.title}</div><div class="slot-detail">${item.desc}</div></div>
+        </div>
+        <div class="slot-transport">🚌 ${tT.transport_label}${getRand(tT.transport_opts)}</div>`;
+      sc.appendChild(card);
+    });
+  }
+}
+
+function buildBudgetTab() {
+  const container = document.getElementById("tab-budget");
+  container.innerHTML = "";
+  const b = formData.budget;
+  const tB = I18N[currentLang];
+  const items = [
+    { label:tB.b_flight, pct:0.35, color:"#185FA5" },
+    { label:tB.b_hotel,  pct:0.30, color:"#1D9E75" },
+    { label:tB.b_food,   pct:0.20, color:"#EF9F27" },
+    { label:tB.b_play,   pct:0.15, color:"#D4537E" }
+  ];
+  const grid = document.createElement("div");
+  grid.className = "budget-card-grid";
+  items.forEach((item, i) => {
+    const amt = Math.round(b * item.pct);
+    const card = document.createElement("div");
+    card.className = "bcard";
+    const barId = "bbar-" + i;
+    card.innerHTML = `
+      <div class="bcard-header">
+        <span class="bcard-title">${item.label}</span>
+        <span class="bcard-pct" style="color:${item.color}">${Math.round(item.pct * 100)}%</span>
+      </div>
+      <div class="bcard-amount">$${amt.toLocaleString()} <span style="font-size:12px;color:var(--text-hint);font-weight:400;">TWD</span></div>
+      <div class="bcard-bar-wrap"><div class="bcard-bar" id="${barId}" style="background:${item.color};width:0%"></div></div>`;
+    grid.appendChild(card);
+    setTimeout(() => { const el = document.getElementById(barId); if(el) el.style.width = (item.pct*100)+"%" }, 200 + i*80);
+  });
+  container.appendChild(grid);
+  // update result tab labels
+  const rtl = document.getElementById("result-tab-timeline");
+  const rtb = document.getElementById("result-tab-budget");
+  const rrb = document.getElementById("restart-btn");
+  if (rtl) rtl.innerText = tB.tab_timeline;
+  if (rtb) rtb.innerText = tB.tab_budget;
+  if (rrb) rrb.innerText = tB.restart;
+  const days2 = getDays();
+  const ppd = b / (days2 * formData.people);
+  if (ppd < 4000) {
+    const warn = document.createElement("div");
+    warn.className = "budget-warn";
+    warn.style.display = "block";
+    warn.style.marginTop = "14px";
+    warn.innerText = tB.budget_warn_result;
+    container.appendChild(warn);
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+  const idx = tab === "timeline" ? 0 : 1;
+  document.querySelectorAll(".tab-btn")[idx].classList.add("active");
+  document.getElementById("tab-" + tab).classList.add("active");
+}
+
+function restartWizard() {
+  formData = { country:"", city:"", airport:"TPE", startDate:null, endDate:null, people:2, budget:60000, activities:new Set() };
+  try { sessionStorage.removeItem("travelWizard"); } catch(e) {}
+  document.getElementById("result-panel").classList.remove("show");
+  document.getElementById("wizard-body").style.display = "block";
+  document.getElementById("wizard-footer").style.display = "flex";
+  document.querySelectorAll(".country-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("city-area").innerHTML = `<div class="city-placeholder">${I18N[currentLang].city_ph}</div>`;
+  calYear = 2026; calMonth = 5;
+  goToStep(1);
+}
+
+function backToSummary() {
+  document.getElementById("result-panel").classList.remove("show");
+  document.getElementById("wizard-body").style.display = "block";
+  document.getElementById("wizard-footer").style.display = "flex";
+  goToStep(5);
+}
+
+// =====================================================
+// PPTX 旅遊規劃書生成
+// =====================================================
+async function generatePptx() {
+  const btn = document.getElementById("pptx-btn");
+  const loading = document.getElementById("pptx-loading");
+  const loadingText = document.getElementById("pptx-loading-text");
+  btn.disabled = true;
+  loading.style.display = "block";
+
+  const loadingMsgs = [
+    "正在設計封面版型…", "排版每日行程…", "調配旅遊主題色彩…",
+    "加入您的自選體驗…", "整理預算分析…", "最後輸出中…"
+  ];
+  let msgIdx = 0;
+  loadingText.innerText = loadingMsgs[0];
+  const msgTimer = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMsgs.length;
+    loadingText.innerText = loadingMsgs[msgIdx];
+  }, 1600);
+
+  try {
+    // ── 重建與 buildTimeline 相同的行程陣列 ──
+    const cityData = CITY_ACTIVITIES[formData.city] || {};
+    const userFood = [], userSpot = [], userTour = [];
+    formData.activities.forEach(id => {
+      const inFood = (cityData.cat_food || []).find(x => x.id === id);
+      if (inFood) { userFood.push({...inFood, isCustom:true, cat:"cat_food"}); return; }
+      const inSpot = (cityData.cat_spot || []).find(x => x.id === id);
+      if (inSpot) { userSpot.push({...inSpot, isCustom:true, cat:"cat_spot"}); return; }
+      const inTour = (cityData.cat_tour || []).find(x => x.id === id);
+      if (inTour) userTour.push({...inTour, isCustom:true, cat:"cat_tour"});
+    });
+    const mp = shuffleArr(GENERIC_POOL.morning).map(x=>({...x,isCustom:false}));
+    const lp = shuffleArr(GENERIC_POOL.lunch).map(x=>({...x,isCustom:false}));
+    const ap = shuffleArr(GENERIC_POOL.afternoon).map(x=>({...x,isCustom:false}));
+    const dp = shuffleArr(GENERIC_POOL.dinner).map(x=>({...x,isCustom:false}));
+
+    const days = getDays();
+    const itinerary = [];
+    for (let d = 1; d <= days; d++) {
+      const slots = [
+        { slotKey:"morning",   pool:userSpot, generic:mp },
+        { slotKey:"lunch",     pool:userFood, generic:lp },
+        { slotKey:"afternoon", pool:userTour, generic:ap },
+        { slotKey:"dinner",    pool:userFood, generic:dp }
+      ];
+      const daySlots = [];
+      slots.forEach(s => {
+        let item = null;
+        if (s.pool.length > 0) item = s.pool.shift();
+        else if (s.generic.length > 0) item = s.generic.shift();
+        daySlots.push({ slotKey: s.slotKey, item });
+      });
+      itinerary.push(daySlots);
+    }
+
+    const cityObj = (CITIES[formData.country] || []).find(c => c.id === formData.city) || {};
+    const countryNames = { japan:"日本", korea:"韓國", taiwan:"台灣", china:"中國大陸", vietnam:"越南", thailand:"泰國" };
+    const fmt = d => d ? `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}` : "--";
+    const b = formData.budget;
+
+    const trip = {
+      country: countryNames[formData.country] || formData.country,
+      city: cityObj.name || formData.city,
+      airport: formData.airport,
+      startDate: fmt(formData.startDate),
+      endDate: fmt(formData.endDate),
+      days,
+      people: formData.people,
+      budget: b,
+      budgetBreakdown: {
+        flight: Math.round(b*0.35), hotel: Math.round(b*0.30),
+        food:   Math.round(b*0.20), play:  Math.round(b*0.15)
+      },
+      itinerary
+    };
+
+    const countryTheme = {
+      japan:    { p1:"FF6B6B", p2:"FF8E53", bg:"FFF5F5", dark:"1A0A0A", flag:"🇯🇵", pill:"FF6B6B" },
+      korea:    { p1:"5C7CFA", p2:"4ECDC4", bg:"F5F7FF", dark:"0A0F2E", flag:"🇰🇷", pill:"5C7CFA" },
+      taiwan:   { p1:"339AF0", p2:"20C997", bg:"F0F8FF", dark:"0A1628", flag:"🇹🇼", pill:"339AF0" },
+      china:    { p1:"FF4444", p2:"FFB347", bg:"FFF5F5", dark:"1A0000", flag:"🇨🇳", pill:"FF4444" },
+      vietnam:  { p1:"FF6348", p2:"FFA07A", bg:"FFF8F5", dark:"1A0800", flag:"🇻🇳", pill:"FF6348" },
+      thailand: { p1:"845EF7", p2:"5C7CFA", bg:"F8F5FF", dark:"0E0A1A", flag:"🇹🇭", pill:"845EF7" }
+    };
+    const T = countryTheme[formData.country] || countryTheme.taiwan;
+
+    await loadPptxGenJs();
+    clearInterval(msgTimer);
+    loadingText.innerText = "正在輸出簡報檔案…";
+    await buildAndDownloadPptx(trip, T);
+  } catch(err) {
+    clearInterval(msgTimer);
+    alert("生成失敗，請稍後再試。\n" + err.message);
+  } finally {
+    btn.disabled = false;
+    loading.style.display = "none";
+  }
+}
+
+function loadPptxGenJs() {
+  if (window.PptxGenJS) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+    s.onload = res;
+    s.onerror = () => rej(new Error("無法載入 PptxGenJS"));
+    document.head.appendChild(s);
+  });
+}
+
+async function buildAndDownloadPptx(trip, T) {
+  const pres = new PptxGenJS();
+  pres.layout = "LAYOUT_16x9";  // 10" x 5.625"
+
+  // ══════════════════════════════════════════
+  // SLIDE 1：封面
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.dark };
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:6.2, y:-0.3, w:4.2, h:6.5, fill:{ color:T.p1, transparency:82 }, line:{ color:T.p1, transparency:82 }, rectRadius:0.5 });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:7.0, y:0.4,  w:3.5, h:5.5, fill:{ color:T.p2, transparency:78 }, line:{ color:T.p2, transparency:78 }, rectRadius:0.5 });
+    s.addText(T.flag, { x:0.55, y:0.45, w:1.2, h:1.0, fontSize:44, align:"center", valign:"middle" });
+    s.addText(trip.city, { x:0.55, y:1.3, w:6.5, h:1.4, fontSize:52, fontFace:F, bold:true, color:W, align:"left", valign:"middle", shrinkText:true });
+    s.addText(`${trip.country}  ·  旅遊行前手冊`, { x:0.58, y:2.7, w:5.8, h:0.5, fontSize:15, fontFace:F, color:T.p2, align:"left", shrinkText:true });
+    const pills = [
+      { text:`${trip.startDate} – ${trip.endDate}`, c:T.p1 },
+      { text:`👥 ${trip.people} 人出遊`,            c:T.p2 },
+      { text:`🗓 ${trip.days} 天行程`,              c:"8B949E" }
+    ];
+    pills.forEach((pill, i) => {
+      const px = 0.55 + i * 2.9;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:px, y:3.4, w:2.75, h:0.62, fill:{ color:pill.c, transparency:70 }, line:{ color:pill.c, transparency:50 }, rectRadius:0.31 });
+      s.addText(pill.text, { x:px, y:3.4, w:2.75, h:0.62, fontSize:11, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+    });
+    s.addText("旅遊小幫手  Travel Planner", { x:0.55, y:5.2, w:5.0, h:0.28, fontSize:9, fontFace:F, color:"6B7280", align:"left" });
+  }
+
+  // ══════════════════════════════════════════
+  // SLIDE 2：旅程總覽
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.bg };
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:0.28, w:9.2, h:0.82, fill:{ color:T.p1 }, line:{ color:T.p1 }, rectRadius:0.14 });
+    s.addText("✈️  旅程總覽", { x:0.4, y:0.28, w:9.2, h:0.82, fontSize:22, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+
+    // 3 欄 × 2 列 info card
+    // 每欄 cW=2.93", 間距 gap=0.155", 3*2.93+2*0.155 = 9.1"  total from x=0.45: 0.45+9.1=9.55 ✓
+    const cW=2.93, cH=1.60, gap=0.155, sx=0.45, sy=1.24;
+    const cards = [
+      { icon:"🗺️", label:"目的地",  val:`${T.flag} ${trip.country} · ${trip.city}` },
+      { icon:"🛫", label:"出發機場", val:trip.airport },
+      { icon:"📆", label:"出發日",  val:trip.startDate },
+      { icon:"🔙", label:"回程日",  val:trip.endDate },
+      { icon:"🗓️", label:"旅行天數", val:`${trip.days} 天` },
+      { icon:"👥", label:"旅行人數", val:`${trip.people} 人` },
+    ];
+    cards.forEach((c, i) => {
+      const col=i%3, row=Math.floor(i/3);
+      const x=sx+col*(cW+gap), y=sy+row*(cH+0.12);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w:cW, h:cH, fill:{ color:W }, line:{ color:MGRAY }, rectRadius:0.14, shadow:mkShadowSm() });
+      s.addShape(pres.shapes.OVAL, { x:x+0.16, y:y+0.14, w:0.42, h:0.42, fill:{ color:T.p1 }, line:{ color:T.p1 } });
+      s.addText(c.icon, { x:x+0.13, y:y+0.11, w:0.48, h:0.48, fontSize:17, align:"center", valign:"middle" });
+      s.addText(c.label, { x:x+0.1, y:y+0.60, w:cW-0.2, h:0.30, fontSize:10, fontFace:F, color:GRAY, align:"center", shrinkText:true });
+      s.addText(truncate(c.val, 16), { x:x+0.1, y:y+0.90, w:cW-0.2, h:0.58, fontSize:15, fontFace:F, bold:true, color:BK, align:"center", valign:"middle", shrinkText:true });
+    });
+  }
+
+  // ══════════════════════════════════════════
+  // SLIDE 3：自選體驗亮點
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.bg };
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:0.28, w:9.2, h:0.82, fill:{ color:T.p2 }, line:{ color:T.p2 }, rectRadius:0.14 });
+    s.addText("⭐  您的自選體驗亮點", { x:0.4, y:0.28, w:9.2, h:0.82, fontSize:22, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+
+    const catColor = { cat_food:"FF9F43", cat_spot:T.p1, cat_tour:"20C997" };
+    const catLabel = { cat_food:"美食",   cat_spot:"景點", cat_tour:"行程" };
+
+    // 固定 3×2：cW=2.93", gap=0.155", 總 3*2.93+2*0.155=9.1 ✓
+    // 高度：cH=1.92", rowGap=0.10", 總 2*1.92+0.10=3.94, 從 y=1.24 到 1.24+3.94=5.18 < 5.625 ✓
+    const cW=2.93, cH=1.92, gap=0.155, sx=0.45, sy=1.24;
+    selectedActs.slice(0,6).forEach((act, i) => {
+      const col=i%3, row=Math.floor(i/3);
+      const x=sx+col*(cW+gap), y=sy+row*(cH+0.10);
+      const cc=catColor[act.cat]||T.p1;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w:cW, h:cH, fill:{ color:W }, line:{ color:MGRAY }, rectRadius:0.16, shadow:mkShadow() });
+      // 分類 pill
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:x+0.14, y:y+0.13, w:0.62, h:0.29, fill:{ color:cc }, line:{ color:cc }, rectRadius:0.14 });
+      s.addText(catLabel[act.cat]||"", { x:x+0.14, y:y+0.13, w:0.62, h:0.29, fontSize:9, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+      // icon（右上）
+      s.addText(act.icon, { x:x+cW-0.62, y:y+0.08, w:0.52, h:0.48, fontSize:22, align:"center", valign:"middle" });
+      // 標題
+      s.addText(truncate(act.title,15), { x:x+0.14, y:y+0.54, w:cW-0.28, h:0.44, fontSize:12, fontFace:F, bold:true, color:BK, align:"left", valign:"middle", shrinkText:true });
+      // keywords
+      const kws = extractKeywords(act.desc);
+      kws.forEach((kw, ki) => {
+        const ty = y + 1.08 + ki*0.38;
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:x+0.14, y:ty, w:cW-0.28, h:0.30, fill:{ color:cc, transparency:88 }, line:{ color:cc, transparency:70 }, rectRadius:0.10 });
+        s.addText(`· ${kw}`, { x:x+0.14, y:ty, w:cW-0.28, h:0.30, fontSize:9, fontFace:F, color:BK, align:"left", valign:"middle", shrinkText:true });
+      });
+    });
+  }
+
+  // ══════════════════════════════════════════
+  // SLIDE 4+：每日行程（每天一頁）
+  // ══════════════════════════════════════════
+  const dayColors = [T.p1, T.p2, "FF9F43", "20C997", "F06595", "845EF7", "339AF0"];
+  const slotMeta = {
+    morning:   { emoji:"🌅", label:"上午景點" },
+    lunch:     { emoji:"🍽", label:"午餐覓食" },
+    afternoon: { emoji:"🌇", label:"下午體驗" },
+    dinner:    { emoji:"🌃", label:"晚餐盛宴" },
+  };
+
+  trip.itinerary.forEach((daySlots, di) => {
+    const s = pres.addSlide();
+    s.background = { color: T.bg };
+    const dc = dayColors[di % dayColors.length];
+
+    // DAY 色塊
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:0.22, w:1.88, h:1.0, fill:{ color:dc }, line:{ color:dc }, rectRadius:0.14 });
+    s.addText("DAY",     { x:0.4, y:0.22, w:1.88, h:0.44, fontSize:11, fontFace:F, bold:true, color:W, align:"center", valign:"middle", charSpacing:3, shrinkText:true });
+    s.addText(`${di+1}`, { x:0.4, y:0.60, w:1.88, h:0.58, fontSize:28, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+
+    // 日付・テーマ
+    const weekdays = "日一二三四五六";
+    const dateObj = formData.startDate ? new Date(formData.startDate.getTime() + di * 86400000) : null;
+    const dateStr = dateObj ? `${dateObj.getMonth()+1}/${dateObj.getDate()}（${weekdays[dateObj.getDay()]}）` : "";
+    s.addText(dateStr,       { x:2.42, y:0.30, w:4.6, h:0.46, fontSize:16, fontFace:F, bold:true, color:BK, align:"left", valign:"middle", shrinkText:true });
+    s.addText("深度在地探索", { x:2.42, y:0.74, w:4.6, h:0.36, fontSize:11, fontFace:F, color:GRAY, align:"left", shrinkText:true });
+
+    // N/Total pill
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:8.18, y:0.30, w:1.42, h:0.56, fill:{ color:LGRAY }, line:{ color:MGRAY }, rectRadius:0.14 });
+    s.addText(`${di+1} / ${trip.days}`, { x:8.18, y:0.30, w:1.42, h:0.56, fontSize:13, fontFace:F, bold:true, color:GRAY, align:"center", valign:"middle", shrinkText:true });
+
+    // 4 個時段卡片（2×2）
+    // cW=4.42, gap=0.31: 0.4+4.42+0.31+4.42=9.55 < 10 ✓
+    // cH=1.90, rowGap=0.14: 1.40+1.90+0.14+1.90=5.34 < 5.625 ✓
+    const cW=4.42, cH=1.90, colGap=0.31, rowGap=0.14;
+    const sx=0.40, sy=1.40;
+    ["morning","lunch","afternoon","dinner"].forEach((key, si) => {
+      const slotData = daySlots.find(d => d.slotKey === key);
+      const item = slotData?.item;
+      const meta = slotMeta[key];
+      const col=si%2, row=Math.floor(si/2);
+      const x=sx+col*(cW+colGap), y=sy+row*(cH+rowGap);
+      const isCustom = item?.isCustom || false;
+      const pillColor = isCustom ? dc : "9CA3AF";
+
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w:cW, h:cH, fill:{ color:W }, line:{ color:MGRAY }, rectRadius:0.14, shadow:mkShadowSm() });
+
+      // 時段 pill
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:x+0.14, y:y+0.13, w:1.26, h:0.29, fill:{ color:pillColor }, line:{ color:pillColor }, rectRadius:0.14 });
+      s.addText(`${meta.emoji} ${meta.label}`, { x:x+0.14, y:y+0.13, w:1.26, h:0.29, fontSize:9, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+
+      // 自選 tag
+      if (isCustom) {
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:x+1.46, y:y+0.13, w:0.58, h:0.27, fill:{ color:dc, transparency:80 }, line:{ color:dc, transparency:50 }, rectRadius:0.13 });
+        s.addText("★ 自選", { x:x+1.46, y:y+0.13, w:0.58, h:0.27, fontSize:8, fontFace:F, bold:true, color:dc, align:"center", valign:"middle", shrinkText:true });
+      }
+
+      if (item) {
+        // icon 圓圈
+        s.addShape(pres.shapes.OVAL, { x:x+0.14, y:y+0.52, w:0.62, h:0.62, fill:{ color:T.bg }, line:{ color:MGRAY } });
+        s.addText(item.icon, { x:x+0.14, y:y+0.52, w:0.62, h:0.62, fontSize:22, align:"center", valign:"middle" });
+        // 標題
+        s.addText(truncate(item.title,17), { x:x+0.86, y:y+0.50, w:cW-1.0, h:0.46, fontSize:11, fontFace:F, bold:true, color:BK, align:"left", valign:"middle", shrinkText:true });
+        // keyword tag
+        const kw = firstKeyword(item.desc, 18);
+        if (kw) {
+          s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:x+0.86, y:y+1.04, w:cW-1.0, h:0.30, fill:{ color:pillColor, transparency:88 }, line:{ color:pillColor, transparency:70 }, rectRadius:0.10 });
+          s.addText(`· ${kw}`, { x:x+0.86, y:y+1.04, w:cW-1.0, h:0.30, fontSize:9, fontFace:F, color:BK, align:"left", valign:"middle", shrinkText:true });
+        }
+      } else {
+        s.addText("自由活動時間", { x:x+0.14, y:y+0.6, w:cW-0.28, h:0.6, fontSize:12, fontFace:F, color:MGRAY, align:"center", valign:"middle", italic:true, shrinkText:true });
+      }
+    });
+  });
+
+  // ══════════════════════════════════════════
+  // 預算頁
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.bg };
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:0.28, w:9.2, h:0.82, fill:{ color:"20C997" }, line:{ color:"20C997" }, rectRadius:0.14 });
+    s.addText("💰  預算分配一覽", { x:0.4, y:0.28, w:9.2, h:0.82, fontSize:22, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+    // 總預算卡
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:1.26, w:9.2, h:1.0, fill:{ color:W }, line:{ color:MGRAY }, rectRadius:0.14, shadow:mkShadowSm() });
+    s.addText(`NT$ ${trip.budget.toLocaleString()}`, { x:0.6, y:1.26, w:5.2, h:1.0, fontSize:34, fontFace:F, bold:true, color:BK, align:"left", valign:"middle", shrinkText:true });
+    s.addText("總預算", { x:5.85, y:1.40, w:1.5, h:0.38, fontSize:12, fontFace:F, color:GRAY, align:"left", shrinkText:true });
+    s.addText(`每人每日約 NT$ ${Math.round(trip.budget/trip.days/trip.people).toLocaleString()}`, { x:5.85, y:1.76, w:3.4, h:0.36, fontSize:10, fontFace:F, color:GRAY, align:"left", shrinkText:true });
+    // 4 項進度條
+    const bItems = [
+      { label:"✈️  機票交通", amt:trip.budgetBreakdown.flight, pct:35, c:"5C7CFA" },
+      { label:"🏨  住宿方案", amt:trip.budgetBreakdown.hotel,  pct:30, c:"20C997" },
+      { label:"🍱  餐飲美食", amt:trip.budgetBreakdown.food,   pct:20, c:"FF9F43" },
+      { label:"🎟️  景點體驗", amt:trip.budgetBreakdown.play,   pct:15, c:"F06595" },
+    ];
+    const barMaxW=5.1;
+    bItems.forEach((item, i) => {
+      const y = 2.46 + i*0.72;
+      s.addText(item.label, { x:0.5, y, w:2.2, h:0.58, fontSize:12, fontFace:F, bold:true, color:BK, valign:"middle", shrinkText:true });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:2.85, y:y+0.17, w:barMaxW, h:0.24, fill:{ color:LGRAY }, line:{ color:LGRAY }, rectRadius:0.08 });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:2.85, y:y+0.17, w:barMaxW*(item.pct/35), h:0.24, fill:{ color:item.c }, line:{ color:item.c }, rectRadius:0.08 });
+      s.addText(`${item.pct}%`, { x:7.98, y, w:0.52, h:0.58, fontSize:11, fontFace:F, bold:true, color:item.c, align:"center", valign:"middle", shrinkText:true });
+      s.addText(`NT$ ${item.amt.toLocaleString()}`, { x:8.52, y, w:1.1, h:0.58, fontSize:11, fontFace:F, bold:true, color:BK, align:"right", valign:"middle", shrinkText:true });
+    });
+  }
+
+  // ══════════════════════════════════════════
+  // 行前提醒
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.bg };
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:0.4, y:0.28, w:9.2, h:0.82, fill:{ color:"FF9F43" }, line:{ color:"FF9F43" }, rectRadius:0.14 });
+    s.addText("📌  行前必備提醒", { x:0.4, y:0.28, w:9.2, h:0.82, fontSize:22, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+    const tips=[
+      {icon:"🛂",title:"入境文件",body:"護照效期至少半年，提前辦簽證或 eVisa"},
+      {icon:"📱",title:"網路準備",body:"建議購買當地 SIM 卡，全程暢通連線"},
+      {icon:"💳",title:"金融準備",body:"備妥當地現金，留意信用卡海外手續費"},
+      {icon:"💊",title:"健康備品",body:"自備常用藥、防曬乳與腸胃藥"},
+      {icon:"☂️",title:"行李清單",body:"雨傘、轉接插頭、備用電池缺一不可"},
+      {icon:"📷",title:"記錄旅程",body:"相機及行動電源充飽電，隨時捕捉美好瞬間"},
+    ];
+    // 3×2: cW=2.93, gap=0.155
+    const cW=2.93, cH=1.62, gap=0.155, sx=0.45, sy=1.24;
+    tips.forEach((tip, i) => {
+      const col=i%3, row=Math.floor(i/3);
+      const x=sx+col*(cW+gap), y=sy+row*(cH+0.10);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w:cW, h:cH, fill:{ color:W }, line:{ color:MGRAY }, rectRadius:0.16, shadow:mkShadowSm() });
+      // icon 左上小
+      s.addText(tip.icon, { x:x+0.16, y:y+0.16, w:0.48, h:0.48, fontSize:22, align:"center", valign:"middle" });
+      // title 同行右側
+      s.addText(tip.title, { x:x+0.70, y:y+0.16, w:cW-0.84, h:0.48, fontSize:13, fontFace:F, bold:true, color:BK, valign:"middle", shrinkText:true });
+      // body 下方，字小不換行
+      s.addText(tip.body,  { x:x+0.16, y:y+0.76, w:cW-0.32, h:0.72, fontSize:10, fontFace:F, color:GRAY, align:"left", valign:"top", shrinkText:true });
+    });
+  }
+
+  // ══════════════════════════════════════════
+  // 封底
+  // ══════════════════════════════════════════
+  {
+    const s = pres.addSlide();
+    s.background = { color: T.dark };
+    s.addShape(pres.shapes.OVAL, { x:2.8, y:-0.2, w:4.4, h:4.4, fill:{ color:T.p1, transparency:88 }, line:{ color:T.p1, transparency:88 } });
+    s.addShape(pres.shapes.OVAL, { x:3.4, y:0.4,  w:3.2, h:3.2, fill:{ color:T.p2, transparency:82 }, line:{ color:T.p2, transparency:82 } });
+    s.addText("🗺️", { x:3.8, y:0.7, w:2.4, h:2.0, fontSize:80, align:"center", valign:"middle" });
+    s.addText("旅途愉快！", { x:1.0, y:2.9, w:8.0, h:1.0, fontSize:38, fontFace:F, bold:true, color:W, align:"center", valign:"middle", shrinkText:true });
+    s.addText(`${T.flag}  ${trip.city}  ·  ${trip.days} 天  ·  ${trip.people} 人`, { x:1.0, y:3.88, w:8.0, h:0.5, fontSize:16, fontFace:F, color:"9CA3AF", align:"center", shrinkText:true });
+    const tags=[`📅 ${trip.startDate}`, `✈️ ${trip.airport}`, `💰 NT$${Math.round(trip.budget/1000)}K`];
+    tags.forEach((tag, i) => {
+      const px=1.6+i*2.4;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x:px, y:4.58, w:2.1, h:0.42, fill:{ color:T.p1, transparency:78 }, line:{ color:T.p1, transparency:55 }, rectRadius:0.21 });
+      s.addText(tag, { x:px, y:4.58, w:2.1, h:0.42, fontSize:10, fontFace:F, color:W, align:"center", valign:"middle", shrinkText:true });
+    });
+    s.addText("Powered by 旅遊小幫手", { x:1.0, y:5.2, w:8.0, h:0.28, fontSize:9, fontFace:F, color:"4B5563", align:"center" });
+  }
+
+  await pres.writeFile({ fileName:`旅遊規劃書_${trip.city}_${trip.startDate.replace(/\//g,"-")}.pptx` });
+}
+
+// =====================================================
+// I18N 多語系
+// =====================================================
+let currentLang = "zh";
+
+const I18N = {
+  zh: {
+    clock: "目前時間 (UTC+8)", app_sub: "Step-by-Step Wizard",
+    step_labels: ["目的地","日期","設定","體驗","確認"],
+    prog_prefix: "步驟", prog_suffix: "/ 5",
+    s1_title: "🌏 選擇目的地", s1_sub: "先挑好國家，城市選單會自動連動出現。",
+    s1_country: "目的地國家", s1_city: "目的地城市", s1_airport: "您的出發機場",
+    city_ph: "👆 請先選擇上方的目的地國家，城市選項將自動連動出現",
+    s2_title: "📅 選擇旅行日期", s2_sub: "點選出發日，再點選回程日，系統自動計算行程天數。",
+    date_start: "出發日", date_end: "回程日", date_days: "旅行天數", day_unit: "天",
+    s3_title: "💰 旅行設定", s3_sub: "透過滑桿快速調整，即時看到預算分配。",
+    lbl_people: "👥 旅行人數", lbl_budget: "💵 總預算 (台幣 TWD)",
+    people_unit: "人", budget_prefix: "NT$",
+    breakdown_title: "預算黃金比例預覽",
+    b_flight: "✈️ 機票交通", b_hotel: "🏨 住宿方案", b_food: "🍱 餐飲美食", b_play: "🎟️ 景點體驗",
+    budget_warn: "⚠️ 依據您的天數與人數，此預算較為緊湊，建議適度調高以享受更舒適的旅程。",
+    s4_title: "🗺️ 選擇行程體驗", s4_sub_pre: "勾選感興趣的項目，可多選，已選 ", s4_sub_suf: " 項。",
+    cat_food: "🍳 著名美食推薦", cat_spot: "📸 熱門必訪景點", cat_tour: "🗺️ 推薦特色行程",
+    val1: "請選擇目的地國家和城市後才能繼續", val2: "請完整選擇出發日與回程日", val4: "請至少選擇 1 項體驗",
+    s5_title: "✅ 確認行程摘要", s5_sub: "確認以下資訊無誤，即可開始 AI 規劃行程。",
+    ready_text: "準備好了！點下方「開始規劃」，AI 將為您量身生成完整的詳細行程。",
+    sum_dest: "目的地", sum_airport: "出發機場", sum_depart_sub: "出發地",
+    sum_period: "旅行期間", sum_people: "旅行人數",
+    sum_per_day: "每人每日 NT$", sum_budget: "總預算",
+    sum_budget_sub: "35% 機票 / 30% 住宿 / 20% 餐飲 / 15% 體驗",
+    sum_act_label: "已選行程體驗", act_empty: "（尚未選擇任何體驗）",
+    btn_next: "下一步 →", btn_back: "← 上一步", btn_generate: "🚀 開始規劃",
+    tab_timeline: "📅 每日行程時間線", tab_budget: "💰 預算拆解",
+    restart: "↩ 重新規劃新旅程",
+    day_prefix: "第 ", day_suffix: " 天", day_theme: "深度在地探索",
+    slot_morning: "上午景點", slot_lunch: "午餐覓食", slot_afternoon: "下午體驗", slot_dinner: "晚餐盛宴",
+    tag_custom: "★ 您的自選", tag_generic: "✨ 在地精選",
+    transport_label: "交通引導：",
+    transport_opts: ["搭乘大眾運輸工具前往（約15分鐘）","漫步穿過鬧區巷弄即可抵達","建議搭乘計程車或接駁車前往","跟隨導航步行約8分鐘","搭乘地鐵後步行5分鐘可達","建議騎乘公共自行車前往"],
+    cost_food: ["≈ NT$400","≈ NT$550","≈ NT$700"],
+    cost_spot: ["免費參觀","≈ NT$200","≈ NT$350"],
+    cost_custom: ["≈ NT$600","≈ NT$800","≈ NT$1,000"],
+    budget_warn_result: "⚠️ 依據您的天數與人數，此預算較為緊湊，建議適度調高以享受更舒適的旅程。",
+    countries: { japan:"日本", korea:"韓國", taiwan:"台灣", china:"中國大陸", vietnam:"越南", thailand:"泰國" }
+  },
+  ja: {
+    clock: "現在時刻 (UTC+8)", app_sub: "ステップ式旅行プランナー",
+    step_labels: ["目的地","日程","設定","体験","確認"],
+    prog_prefix: "ステップ", prog_suffix: "/ 5",
+    s1_title: "🌏 目的地を選ぶ", s1_sub: "国を選ぶと、都市が自動的に表示されます。",
+    s1_country: "目的地の国", s1_city: "目的地の都市", s1_airport: "出発空港",
+    city_ph: "👆 まず上の国を選択してください。都市が自動的に表示されます。",
+    s2_title: "📅 旅行日程を選ぶ", s2_sub: "出発日と帰国日をタップして、旅行日数を自動計算します。",
+    date_start: "出発日", date_end: "帰国日", date_days: "旅行日数", day_unit: "日",
+    s3_title: "💰 旅行設定", s3_sub: "スライダーで調整すると予算配分がリアルタイムで更新されます。",
+    lbl_people: "👥 旅行人数", lbl_budget: "💵 総予算 (TWD換算)",
+    people_unit: "名", budget_prefix: "NT$",
+    breakdown_title: "予算の黄金比率プレビュー",
+    b_flight: "✈️ 航空券・交通", b_hotel: "🏨 宿泊・ホテル", b_food: "🍱 グルメ・食事", b_play: "🎟️ 観光・体験",
+    budget_warn: "⚠️ 旅行日数と人数に対して予算がやや不足している可能性があります。予算を増やすことをお勧めします。",
+    s4_title: "🗺️ 体験を選ぶ", s4_sub_pre: "興味のある体験を選択してください（複数可）。選択済み：", s4_sub_suf: " 件",
+    cat_food: "🍳 ご当地グルメ", cat_spot: "📸 人気の観光スポット", cat_tour: "🗺️ おすすめの体験ツアー",
+    val1: "目的地の国と都市を選択してください", val2: "出発日と帰国日を選択してください", val4: "体験を1つ以上選択してください",
+    s5_title: "✅ 旅程の確認", s5_sub: "内容を確認してから「旅程を作成」を押してください。",
+    ready_text: "準備完了！下のボタンを押すと、AIがあなただけの詳細な旅程を作成します。",
+    sum_dest: "目的地", sum_airport: "出発空港", sum_depart_sub: "出発地",
+    sum_period: "旅行期間", sum_people: "旅行人数",
+    sum_per_day: "1人1日 NT$", sum_budget: "総予算",
+    sum_budget_sub: "35% 交通 / 30% 宿泊 / 20% グルメ / 15% 体験",
+    sum_act_label: "選択した体験", act_empty: "（体験が選択されていません）",
+    btn_next: "次へ →", btn_back: "← 戻る", btn_generate: "🚀 旅程を作成",
+    tab_timeline: "📅 タイムライン", tab_budget: "💰 予算の黄金比率",
+    restart: "↩ 最初からやり直す",
+    day_prefix: "第 ", day_suffix: " 日目", day_theme: "地元の魅力を満喫",
+    slot_morning: "午前 観光", slot_lunch: "ランチ", slot_afternoon: "午後 体験", slot_dinner: "ディナー",
+    tag_custom: "★ セレクト", tag_generic: "✨ ローカル体験",
+    transport_label: "アクセス：",
+    transport_opts: ["公共交通機関で移動（約15分）","賑やかな路地を歩いて到着","タクシーまたはシャトルバスを推奨","ナビに従って徒歩約8分","地下鉄から徒歩5分","自転車シェアで気軽に移動"],
+    cost_food: ["≈ ¥1,200","≈ ¥1,800","≈ ¥2,500"],
+    cost_spot: ["無料見学","≈ ¥600","≈ ¥1,000"],
+    cost_custom: ["≈ ¥2,000","≈ ¥2,800","≈ ¥3,500"],
+    budget_warn_result: "⚠️ 旅行日数と人数に対して予算がやや不足している可能性があります。",
+    countries: { japan:"日本", korea:"韓国", taiwan:"台湾", china:"中国本土", vietnam:"ベトナム", thailand:"タイ" }
+  },
+  ko: {
+    clock: "현재 시각 (UTC+8)", app_sub: "단계별 여행 플래너",
+    step_labels: ["목적지","일정","설정","체험","확인"],
+    prog_prefix: "단계", prog_suffix: "/ 5",
+    s1_title: "🌏 목적지 선택", s1_sub: "국가를 선택하면 도시가 자동으로 나타납니다.",
+    s1_country: "목적지 국가", s1_city: "목적지 도시", s1_airport: "출발 공항",
+    city_ph: "👆 위에서 국가를 먼저 선택해 주세요. 도시 목록이 자동으로 나타납니다.",
+    s2_title: "📅 여행 일정 선택", s2_sub: "출발일과 귀국일을 선택하면 여행 일수가 자동 계산됩니다.",
+    date_start: "출발일", date_end: "귀국일", date_days: "여행 일수", day_unit: "일",
+    s3_title: "💰 여행 설정", s3_sub: "슬라이더로 조절하면 예산 배분이 실시간으로 업데이트됩니다.",
+    lbl_people: "👥 여행 인원", lbl_budget: "💵 총 예산 (TWD)",
+    people_unit: "명", budget_prefix: "NT$",
+    breakdown_title: "예산 황금비율 미리보기",
+    b_flight: "✈️ 항공 및 교통", b_hotel: "🏨 숙박 비용", b_food: "🍱 식비 식도락", b_play: "🎟️ 쇼핑 및 체험",
+    budget_warn: "⚠️ 선택하신 일수와 인원 대비 예산이 다소 부족할 수 있으니 예산 상향을 권장드립니다.",
+    s4_title: "🗺️ 체험 선택", s4_sub_pre: "관심 있는 항목을 선택하세요（복수 선택 가능）. 선택됨：", s4_sub_suf: " 개",
+    cat_food: "🍳 대표 현지 맛집", cat_spot: "📸 추천 관광 명소", cat_tour: "🗺️ 필수 체험 액티비티",
+    val1: "목적지 국가와 도시를 선택해 주세요", val2: "출발일과 귀국일을 모두 선택해 주세요", val4: "체험을 최소 1개 이상 선택해 주세요",
+    s5_title: "✅ 일정 요약 확인", s5_sub: "내용을 확인한 후 「일정 만들기」를 눌러주세요.",
+    ready_text: "준비 완료! 아래 버튼을 누르면 AI가 나만의 상세 여행 일정을 만들어 드립니다.",
+    sum_dest: "목적지", sum_airport: "출발 공항", sum_depart_sub: "출발지",
+    sum_period: "여행 기간", sum_people: "여행 인원",
+    sum_per_day: "1인 1일 NT$", sum_budget: "총 예산",
+    sum_budget_sub: "35% 항공 / 30% 숙박 / 20% 식비 / 15% 체험",
+    sum_act_label: "선택한 체험 목록", act_empty: "（선택된 체험이 없습니다）",
+    btn_next: "다음 →", btn_back: "← 이전", btn_generate: "🚀 일정 만들기",
+    tab_timeline: "📅 일별 타임라인", tab_budget: "💰 예산 황금비율",
+    restart: "↩ 처음부터 다시 시작",
+    day_prefix: "제 ", day_suffix: " 일", day_theme: "로컬 감성 가득한 여정",
+    slot_morning: "오전 명소", slot_lunch: "점심 식사", slot_afternoon: "오후 액티비티", slot_dinner: "저녁 만찬",
+    tag_custom: "★ 선택 일정", tag_generic: "✨ 로컬 추천",
+    transport_label: "이동 방법：",
+    transport_opts: ["대중교통 이용（약 15분 소요）","번화가 골목길을 따라 도보 이동","택시 또는 셔틀버스 탑승 추천","지도 따라 도보 약 8분","지하철 이용 후 5분 도보","공공 자전거 대여 이동"],
+    cost_food: ["≈ ₩12,000","≈ ₩18,000","≈ ₩25,000"],
+    cost_spot: ["무료 입장","≈ ₩6,000","≈ ₩10,000"],
+    cost_custom: ["≈ ₩20,000","≈ ₩28,000","≈ ₩35,000"],
+    budget_warn_result: "⚠️ 선택하신 일수와 인원 대비 예산이 다소 부족할 수 있으니 예산 상향을 권장드립니다.",
+    countries: { japan:"일본", korea:"한국", taiwan:"대만", china:"중국 본토", vietnam:"베트남", thailand:"태국" }
+  }
+};
+
+// =====================================================
+// 時鐘
+// =====================================================
+function startClock() {
+  const update = () => {
+    const now = new Date();
+    const fmt = new Intl.DateTimeFormat("zh-TW", {
+      timeZone: "Asia/Taipei",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: false
+    });
+    document.getElementById("live-clock").innerText = fmt.format(now).replace(/\//g, "-");
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+// =====================================================
+// 語言切換
+// =====================================================
+function changeLanguage(lang) {
+  currentLang = lang;
+  const t = I18N[lang];
+
+  // 頂部
+  document.getElementById("lbl-clock").innerText = t.clock;
+  document.getElementById("lbl-app-sub").innerText = t.app_sub;
+
+  // Progress 步驟標籤
+  buildProgressSteps();
+
+  // Step 1
+  setText("s1-title", t.s1_title);
+  setText("s1-sub", t.s1_sub);
+  setText("s1-lbl-country", t.s1_country);
+  setText("s1-lbl-city", t.s1_city);
+  setText("s1-lbl-airport", t.s1_airport);
+  setText("val-1", t.val1);
+
+  // Step 2
+  setText("s2-title", t.s2_title);
+  setText("s2-sub", t.s2_sub);
+  setText("date-start-label", t.date_start);
+  setText("date-end-label", t.date_end);
+  setText("date-days-label", t.date_days);
+  setText("val-2", t.val2);
+
+  // Step 3
+  setText("s3-title", t.s3_title);
+  setText("s3-sub", t.s3_sub);
+  setText("s3-lbl-people", t.lbl_people);
+  setText("s3-lbl-budget", t.lbl_budget);
+  setText("s3-breakdown-title", t.breakdown_title);
+  setText("s3-b-flight", t.b_flight);
+  setText("s3-b-hotel", t.b_hotel);
+  setText("s3-b-food", t.b_food);
+  setText("s3-b-play", t.b_play);
+  document.getElementById("budget-warn").innerText = t.budget_warn;
+
+  // Step 4
+  setText("s4-title", t.s4_title);
+  setText("val-4", t.val4);
+
+  // Step 5
+  setText("s5-title", t.s5_title);
+  setText("s5-sub", t.s5_sub);
+  setText("s5-ready-text", t.ready_text);
+
+  // Buttons
+  document.getElementById("btn-back").innerText = t.btn_back;
+  const nb = document.getElementById("btn-next");
+  nb.innerText = currentStep === 5 ? t.btn_generate : t.btn_next;
+
+  // 重新渲染城市、機場、活動（語言相依）
+  renderCities();
+  renderAirports();
+  if (formData.city) renderActivities();
+  updateSliders();
+  updateDateDisplay(lang);
+  saveState();
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerText = val;
+}
+
+// =====================================================
+// 頁面初始化
+// =====================================================
+window.onload = function() {
+  startClock();
+  loadState();
+  buildProgressSteps();
+  if (formData.country) {
+    document.querySelectorAll(".country-btn").forEach(b => b.classList.remove("active"));
+    const el = document.getElementById("cn-" + formData.country);
+    if (el) el.classList.add("active");
+    renderCities();
+  }
+  renderAirports();
+  updateFooterButtons();
+  if (currentStep !== 1) {
+    goToStep(currentStep);
+  } else {
+    renderAirports();
+  }
+};
+</script>
+</body>
+</html>
